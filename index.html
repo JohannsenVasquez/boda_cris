@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- ============================================================
+       PÁGINA DE BODA · One-page estática para GitHub Pages
+       ------------------------------------------------------------
+       Personalización rápida:
+       1. Cambia los datos del evento en assets/js/main.js (objeto CONFIG).
+          Los nombres, la fecha y el lugar se rellenan solos en todo el HTML.
+       2. Sustituye las imágenes de assets/images/ (mismo nombre, formato WebP).
+       3. Revisa los textos marcados con [CORCHETES] en este archivo.
+       ============================================================ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuestra boda</title>
+  <meta name="claude:search" content="Página web de una boda en una sola página: portada con cuenta regresiva, historia de los novios, galería, horario del día, mapa del lugar, formulario de confirmación de asistencia, código de vestimenta, regalos, preguntas frecuentes y un código QR para compartir fotos. Diseño sobrio en verde salvia y blanco cálido, como una invitación impresa.">
+
+  <!-- SEO y redes sociales: cambia textos y la URL final de tu sitio -->
+  <meta name="description" content="[NOMBRE_NOVIO] y [NOMBRE_NOVIA] se casan. Toda la información de nuestra boda: horario, lugar, confirmación de asistencia y más.">
+  <meta name="theme-color" content="#2f4034">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="[NOMBRE_NOVIO] & [NOMBRE_NOVIA] · Nuestra boda">
+  <meta property="og:description" content="Acompáñanos en nuestro gran día. Confirma tu asistencia aquí.">
+  <!-- og:image debe ser una URL absoluta, p. ej. https://usuario.github.io/boda/assets/images/og-image.jpg -->
+  <meta property="og:image" content="https://johannsenvasquez.github.io/boda_cris/assets/images/og-image.jpg">
+  <meta property="og:locale" content="es_PE">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Tipografías: Cormorant Garamond (títulos) + Jost (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='8' fill='none' stroke='%235f7560' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='16' r='8' fill='none' stroke='%23b08d57' stroke-width='2.5'/%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ================= NAVEGACIÓN ================= -->
+  <header class="nav" id="top">
+    <a class="nav-logo" href="#inicio"><span data-cfg="inicialNovio">N</span> &amp; <span data-cfg="inicialNovia">N</span></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav id="menu" aria-label="Secciones">
+      <a href="#historia">Nosotros</a>
+      <a href="#galeria">Galería</a>
+      <a href="#horario">El día</a>
+      <a href="#lugar">Lugar</a>
+      <a href="#rsvp">Confirmar</a>
+      <a href="#fotos">Fotos</a>
+      <a href="#regalos">Regalos</a>
+      <a href="#faq">Preguntas</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= 1. HERO / PORTADA ================= -->
+    <section class="hero" id="inicio">
+      <img class="hero-img" src="assets/images/hero.webp" alt="" fetchpriority="high">
+      <div class="hero-inner">
+        <p class="hero-pre">Nos casamos</p>
+        <h1 class="hero-names">
+          <span data-cfg="novio">[NOMBRE_NOVIO]</span>
+          <span class="amp">&amp;</span>
+          <span data-cfg="novia">[NOMBRE_NOVIA]</span>
+        </h1>
+        <p class="hero-date"><span data-cfg="fechaLarga">[FECHA]</span> · <span data-cfg="ciudad">[CIUDAD]</span></p>
+        <!-- Cuenta regresiva: los números los rellena main.js -->
+        <div class="countdown" data-countdown aria-live="polite">
+          <div><b data-unit="d">--</b><span>días</span></div>
+          <div><b data-unit="h">--</b><span>horas</span></div>
+          <div><b data-unit="m">--</b><span>min</span></div>
+          <div><b data-unit="s">--</b><span>seg</span></div>
+        </div>
+        <a class="btn btn-light" href="#rsvp">Confirmar asistencia</a>
+      </div>
+    </section>
+
+    <!-- ================= 2. NUESTRA HISTORIA ================= -->
+    <section class="band" id="historia">
+      <div class="wrap story">
+        <figure class="story-photo">
+          <img src="assets/images/novios.webp" alt="Foto de los novios" loading="lazy" width="900" height="1100">
+        </figure>
+        <div class="story-text">
+          <h2>Nuestra historia</h2>
+          <!-- [TEXTO] Cuenta en 3-5 líneas cómo se conocieron -->
+          <p>Nos conocimos hace [AÑOS] años en [LUGAR_DONDE_SE_CONOCIERON]. Lo que empezó como una conversación sin importancia se convirtió en viajes, domingos largos y una certeza: queríamos compartir la vida.</p>
+          <p>Ahora queremos celebrarlo con las personas que nos han acompañado en el camino. Gracias por ser parte de nuestra historia.</p>
+          <p class="sign"><span data-cfg="novio">[NOMBRE_NOVIO]</span> &amp; <span data-cfg="novia">[NOMBRE_NOVIA]</span></p>
+        </div>
+      </div>
+
+      <div class="wrap parents">
+        <h3>Con la bendición de nuestros padres</h3>
+        <div class="parents-grid">
+          <!-- [PADRES] Cambia nombres y fotos (assets/images/padre-1..4.webp) -->
+          <article class="parent"><img src="assets/images/padre-1.webp" alt="" loading="lazy" width="500" height="500"><h4>[NOMBRE_PADRE_NOVIO]</h4><p>Padre del novio</p></article>
+          <article class="parent"><img src="assets/images/padre-2.webp" alt="" loading="lazy" width="500" height="500"><h4>[NOMBRE_MADRE_NOVIO]</h4><p>Madre del novio</p></article>
+          <article class="parent"><img src="assets/images/padre-3.webp" alt="" loading="lazy" width="500" height="500"><h4>[NOMBRE_PADRE_NOVIA]</h4><p>Padre de la novia</p></article>
+          <article class="parent"><img src="assets/images/padre-4.webp" alt="" loading="lazy" width="500" height="500"><h4>[NOMBRE_MADRE_NOVIA]</h4><p>Madre de la novia</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. GALERÍA ================= -->
+    <section class="band band-soft" id="galeria">
+      <div class="wrap">
+        <h2>Galería</h2>
+        <p class="lead">Algunos momentos que nos trajeron hasta aquí.</p>
+        <!-- Añade o quita <button> según tus fotos (6-12). Optimiza a WebP (~200 KB) antes de subirlas. -->
+        <div class="gallery">
+          <button class="g g-tall" data-full="assets/images/galeria-1.webp"><img src="assets/images/galeria-1.webp" alt="Los novios" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-2.webp"><img src="assets/images/galeria-2.webp" alt="La pedida de mano" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-3.webp"><img src="assets/images/galeria-3.webp" alt="El lugar de la boda" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-4.webp"><img src="assets/images/galeria-4.webp" alt="Nuestro primer viaje" loading="lazy"></button>
+          <button class="g g-tall" data-full="assets/images/galeria-5.webp"><img src="assets/images/galeria-5.webp" alt="Con nuestros padres" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-6.webp"><img src="assets/images/galeria-6.webp" alt="El anillo" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-7.webp"><img src="assets/images/galeria-7.webp" alt="El jardín" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-8.webp"><img src="assets/images/galeria-8.webp" alt="Con amigos" loading="lazy"></button>
+          <button class="g" data-full="assets/images/galeria-9.webp"><img src="assets/images/galeria-9.webp" alt="Los novios al atardecer" loading="lazy"></button>
+        </div>
+      </div>
+      <!-- Visor de fotos ampliadas -->
+      <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+        <button class="lb-close" aria-label="Cerrar">×</button>
+        <button class="lb-prev" aria-label="Foto anterior">‹</button>
+        <img alt="">
+        <button class="lb-next" aria-label="Foto siguiente">›</button>
+      </div>
+    </section>
+
+    <!-- ================= 3.2 CUENTA REGRESIVA DESTACADA + CALENDARIO ================= -->
+    <section class="band band-deep countdown-big" id="cuenta">
+      <div class="wrap center">
+        <p class="kicker">Ya casi</p>
+        <p class="big-number"><span data-days>--</span></p>
+        <p class="big-msg" data-days-msg>días para el gran día</p>
+        <p class="muted-light"><span data-cfg="fechaLarga">[FECHA]</span> · <span data-cfg="horaCeremonia">[HORA]</span> · <span data-cfg="lugarNombre">[LUGAR]</span></p>
+        <div class="btn-row">
+          <!-- Descarga un .ics válido para Apple/Outlook/Google -->
+          <button class="btn btn-light" data-ics>Añadir a mi calendario (.ics)</button>
+          <a class="btn btn-outline-light" data-gcal href="#" target="_blank" rel="noopener">Google Calendar</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. EL DÍA / HORARIO ================= -->
+    <section class="band" id="horario">
+      <div class="wrap narrow">
+        <h2>El día</h2>
+        <p class="lead">Así será nuestra celebración. Te recomendamos llegar con tiempo.</p>
+        <!-- [HORARIO] Ajusta horas y textos -->
+        <ol class="timeline">
+          <li><time>16:30</time><div><h3>Llegada de invitados</h3><p>Recepción con agua fresca y sombra en el jardín.</p></div></li>
+          <li><time>17:00</time><div><h3>Ceremonia</h3><p>Nos damos el sí, quiero frente a quienes más queremos.</p></div></li>
+          <li><time>18:00</time><div><h3>Cóctel</h3><p>Brindis, aperitivos y fotos al atardecer.</p></div></li>
+          <li><time>20:00</time><div><h3>Banquete</h3><p>Cena, palabras de los padres y alguna sorpresa.</p></div></li>
+          <li><time>22:30</time><div><h3>Fiesta</h3><p>Abrimos la pista. Trae zapatos cómodos.</p></div></li>
+          <li><time>03:00</time><div><h3>Fin de fiesta</h3><p>Último autobús de regreso a la ciudad.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= 5. LUGAR Y CÓMO LLEGAR ================= -->
+    <section class="band band-soft" id="lugar">
+      <div class="wrap venue">
+        <div class="venue-card">
+          <h2>Lugar y cómo llegar</h2>
+          <h3 data-cfg="lugarNombre">[LUGAR]</h3>
+          <p data-cfg="direccion">[DIRECCIÓN COMPLETA]</p>
+          <p class="small">Habrá estacionamiento gratuito en el lugar y un bus de ida y vuelta desde el centro (indícalo al confirmar).</p>
+          <a class="btn" data-maps-link href="#" target="_blank" rel="noopener">Abrir en Google Maps</a>
+        </div>
+        <div class="map">
+          <!--
+            CÓMO OBTENER EL MAPA REAL:
+            1. Abre Google Maps y busca el lugar.
+            2. Pulsa "Compartir" → pestaña "Insertar un mapa" → "Copiar HTML".
+            3. Copia SOLO el valor del atributo src="..." y pégalo en CONFIG.mapaEmbed (main.js)
+               o directamente aquí abajo, sustituyendo el src de ejemplo.
+          -->
+          <iframe data-map-iframe
+            src="https://www.google.com/maps?q=Plaza+de+Armas+de+Lima&output=embed"
+            title="Mapa del lugar de la boda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <a class="map-fallback" data-maps-link href="#" target="_blank" rel="noopener">¿No ves el mapa? Ábrelo en Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7. CÓDIGO DE VESTIMENTA ================= -->
+    <section class="band" id="vestimenta">
+      <div class="wrap narrow center">
+        <h2>Código de vestimenta</h2>
+        <p class="dress-code">Formal de jardín</p>
+        <!-- [DRESS CODE] Ajusta el texto y la paleta sugerida -->
+        <p>Ellos con traje (corbata opcional); ellas con vestido largo o midi. La ceremonia es al aire libre sobre césped: mejor tacón ancho. Te sugerimos tonos suaves y reservar el blanco para la novia.</p>
+        <ul class="swatches" aria-label="Colores sugeridos">
+          <li style="--c:#a9b8a0" title="Salvia"></li>
+          <li style="--c:#d8c8b0" title="Arena"></li>
+          <li style="--c:#8a9bb0" title="Azul polvo"></li>
+          <li style="--c:#c9a7a0" title="Rosa empolvado"></li>
+          <li style="--c:#6f6a5c" title="Oliva oscuro"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 6. CONFIRMACIÓN DE ASISTENCIA (RSVP) ================= -->
+    <section class="band band-soft" id="rsvp">
+      <div class="wrap narrow">
+        <h2>Confirma tu asistencia</h2>
+        <p class="lead">Por favor, responde antes del <strong data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</strong>.</p>
+        <!--
+          CÓMO RECIBIR LAS RESPUESTAS (elige una opción en CONFIG.rsvp dentro de main.js):
+          a) "mailto": al enviar se abre el correo del invitado con las respuestas ya escritas.
+             No necesita nada más, pero depende de que el invitado tenga correo configurado.
+          b) "googleForm" (recomendado): crea un Google Form con las mismas preguntas,
+             abre "Obtener enlace prellenado", rellena valores de prueba y copia el enlace.
+             De ahí salen los ids "entry.123456" de cada pregunta. Pon la URL que termina en
+             /formResponse en CONFIG.rsvp.googleFormAction y los ids en CONFIG.rsvp.campos.
+             Las respuestas llegarán a una hoja de Google Sheets.
+          c) Servicio externo (Formspree, Getform, Basin...): cambia el atributo action del
+             <form> por la URL que te dé el servicio, añade method="POST" y pon CONFIG.rsvp.modo = "nativo".
+        -->
+        <form class="form" id="rsvp-form" novalidate>
+          <label>Nombre y apellidos
+            <input name="nombre" autocomplete="name" required>
+          </label>
+          <fieldset>
+            <legend>¿Vendrás?</legend>
+            <label class="choice"><input type="radio" name="asistencia" value="Sí" required> Sí, ¡allí estaré!</label>
+            <label class="choice"><input type="radio" name="asistencia" value="No"> No podré asistir</label>
+          </fieldset>
+          <div class="if-yes">
+            <label>Número de acompañantes
+              <select name="acompanantes">
+                <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </label>
+            <label>Alergias o requisitos alimentarios
+              <input name="alergias" placeholder="Vegetariano, sin gluten, alergia a frutos secos…">
+            </label>
+            <fieldset>
+              <legend>¿Usarás el bus?</legend>
+              <label class="choice"><input type="radio" name="bus" value="Ida y vuelta"> Ida y vuelta</label>
+              <label class="choice"><input type="radio" name="bus" value="Solo ida"> Solo ida</label>
+              <label class="choice"><input type="radio" name="bus" value="No" checked> No, voy por mi cuenta</label>
+            </fieldset>
+          </div>
+          <label>Mensaje para los novios (opcional)
+            <textarea name="mensaje" rows="3"></textarea>
+          </label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn" type="submit">Enviar confirmación</button>
+        </form>
+        <div class="form-done" id="rsvp-done" hidden tabindex="-1">
+          <h3>¡Gracias!</h3>
+          <p data-done-text>Hemos preparado tu respuesta.</p>
+          <div class="btn-row">
+            <a class="btn" data-mail href="#">Enviar por correo</a>
+            <button class="btn btn-outline" data-copy>Copiar respuesta</button>
+          </div>
+          <p class="small">Si el botón de correo no se abre, escríbenos a <strong data-cfg="email">[EMAIL]</strong> y pega tu respuesta.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3.3 CANCIONES SUGERIDAS ================= -->
+    <section class="band" id="canciones">
+      <div class="wrap narrow">
+        <h2>¿Qué canción no puede faltar?</h2>
+        <p class="lead">Ayúdanos con la lista de la fiesta. La que más se repita, suena seguro.</p>
+        <!-- Igual que el RSVP: usa CONFIG.canciones.googleFormAction o deja el modo "mailto". -->
+        <form class="form form-inline" id="song-form">
+          <label>Canción y artista
+            <input name="cancion" placeholder="Ej.: Vivir mi vida · Marc Anthony" required>
+          </label>
+          <label>Tu nombre
+            <input name="nombre" autocomplete="name">
+          </label>
+          <button class="btn" type="submit">Sugerir canción</button>
+        </form>
+        <ul class="song-list" aria-live="polite"></ul>
+      </div>
+    </section>
+
+    <!-- ================= 3.1 ÁLBUM COLABORATIVO CON QR ================= -->
+    <section class="band band-soft" id="fotos">
+      <!--
+        CÓMO CREAR EL ÁLBUM COMPARTIDO (GitHub Pages no puede recibir archivos, por eso usamos un servicio externo):
+
+        OPCIÓN A · Google Fotos (recomendada)
+          1. Abre photos.google.com → "Compartir" (o Biblioteca → Álbumes) → "Nuevo álbum".
+          2. Ponle nombre, por ejemplo "Boda N & N".
+          3. Pulsa "Compartir" → activa "Colaborar" (permite que otros añadan fotos)
+             y "Compartir enlace".
+          4. Copia el enlace (https://photos.app.goo.gl/...) y pégalo en CONFIG.albumUrl (main.js).
+
+        OPCIÓN B · Dropbox "Solicitar archivos" (los invitados suben sin cuenta)
+          1. dropbox.com → "Solicitar archivos" → "Nueva solicitud".
+          2. Elige la carpeta de destino, sin fecha límite.
+          3. Copia el enlace (https://www.dropbox.com/request/...) en CONFIG.albumUrl.
+
+        El QR se genera en el navegador con assets/js/qrcode.js (librería MIT de un solo archivo,
+        sin conexión a terceros). Es estático: el enlace va dentro del dibujo y nunca caduca.
+        Para imprimirlo en las mesas, pulsa "Descargar QR" y obtendrás un PNG en alta resolución.
+      -->
+      <div class="wrap qr-wrap">
+        <div>
+          <h2>Comparte tus fotos</h2>
+          <p class="lead">Escanea el QR y sube las fotos que hagas durante la boda. Queremos ver la fiesta con tus ojos.</p>
+          <ol class="steps">
+            <li>Abre la cámara de tu celular y apunta al código.</li>
+            <li>Toca el enlace que aparece.</li>
+            <li>Sube tus fotos y vídeos. ¡Listo!</li>
+          </ol>
+          <p><a class="link" data-album-link href="#" target="_blank" rel="noopener">Si el QR no funciona, pulsa aquí</a></p>
+        </div>
+        <figure class="qr-card">
+          <canvas id="qr" width="240" height="240" role="img" aria-label="Código QR del álbum de fotos"></canvas>
+          <figcaption>Álbum de la boda</figcaption>
+          <button class="btn btn-outline btn-small" data-qr-download>Descargar QR</button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= 8. MESA DE REGALOS ================= -->
+    <section class="band" id="regalos">
+      <div class="wrap narrow center">
+        <h2>Mesa de regalos</h2>
+        <!-- [REGALOS] Ajusta el texto, la tienda y los datos bancarios -->
+        <p>Su presencia es nuestro mejor regalo. Si además quieren tener un detalle con nosotros, hemos preparado una pequeña lista de deseos y una aportación para nuestra luna de miel.</p>
+        <div class="gift-grid">
+          <article class="gift">
+            <h3>Lista de deseos</h3>
+            <p>En [NOMBRE_TIENDA], código de lista [CÓDIGO].</p>
+            <a class="btn btn-outline" data-gift-link href="#" target="_blank" rel="noopener">Ver la lista</a>
+          </article>
+          <article class="gift">
+            <h3>Luna de miel</h3>
+            <p>Cuenta [BANCO]<br><span class="nowrap">[NÚMERO DE CUENTA / CCI]</span></p>
+            <button class="btn btn-outline" data-copy-text="[NÚMERO DE CUENTA / CCI]">Copiar número</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9. PREGUNTAS FRECUENTES ================= -->
+    <section class="band band-soft" id="faq">
+      <div class="wrap narrow">
+        <h2>Preguntas frecuentes</h2>
+        <!-- Acordeón accesible con <details>; main.js hace que solo uno quede abierto -->
+        <div class="faq">
+          <details><summary>¿Hay estacionamiento?</summary><p>Sí, el lugar tiene estacionamiento gratuito con vigilancia durante toda la celebración.</p></details>
+          <details><summary>¿Pueden venir niños?</summary><p>Queremos que sea una noche para adultos, salvo los niños de la familia cercana. ¡Gracias por entenderlo!</p></details>
+          <details><summary>¿Cómo funciona el bus?</summary><p>Sale a las 15:45 desde [PUNTO_DE_SALIDA] y regresa a las 00:30 y a las 03:00. Indícalo al confirmar para reservar tu plaza.</p></details>
+          <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el <span data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</span>. Si cambian tus planes después, escríbenos.</p></details>
+          <details><summary>¿Hay alojamiento cerca?</summary><p>Tenemos tarifa especial en [HOTEL]. Menciona nuestra boda al reservar.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3.3 CHECKLIST PRIVADA DE LOS NOVIOS =================
+         Oculta para invitados: se abre en #novios o pulsando el enlace discreto del pie.
+         La contraseña está en CONFIG.checklistClave. OJO: es una protección simbólica
+         (cualquiera que lea el código fuente puede verla). No guardes datos sensibles.
+         Las tareas se guardan solo en el navegador de quien las marca. Si no la quieres,
+         borra esta sección completa. -->
+    <section class="band" id="novios" hidden>
+      <div class="wrap narrow">
+        <h2>Checklist de los novios</h2>
+        <form class="form form-inline" id="lock-form">
+          <label>Contraseña <input type="password" name="clave" autocomplete="off"></label>
+          <button class="btn" type="submit">Entrar</button>
+          <p class="form-error" role="alert" hidden>Contraseña incorrecta.</p>
+        </form>
+        <div id="checklist" hidden>
+          <ul class="tasks"></ul>
+          <form class="form form-inline" id="task-form">
+            <label>Nueva tarea <input name="t" required></label>
+            <button class="btn" type="submit">Añadir</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 10. FOOTER ================= -->
+  <footer class="footer">
+    <p class="footer-names"><span data-cfg="novio">[NOMBRE_NOVIO]</span> &amp; <span data-cfg="novia">[NOMBRE_NOVIA]</span></p>
+    <p><span data-cfg="fechaLarga">[FECHA]</span></p>
+    <p class="muted-light">Gracias por acompañarnos en el día más importante de nuestras vidas.</p>
+    <p class="footer-links">
+      <a href="#inicio">Volver arriba</a>
+      <!-- Enlace opcional a GitHub: borra esta línea si no lo quieres -->
+      <a href="https://github.com/" target="_blank" rel="noopener">Hecho con cariño · GitHub</a>
+      <a href="#novios" class="discreet">Novios</a>
+    </p>
+  </footer>
+
+  <!-- Aviso flotante para acciones (copiar, enviar...) -->
+  <div class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="assets/js/qrcode.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
