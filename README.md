@@ -1,4 +1,8 @@
-# Página web de nuestra boda 💍
+# Boda de Cris & Angui 💍
+
+**Lunes 22 de febrero de 2027 · 3:00 pm · Villa Belén Bungalows, Rioja (San Martín)**
+
+Web: https://johannsenvasquez.github.io/boda_cris/
 
 Página estática de una sola página (HTML + CSS + JavaScript vanilla), pensada para publicarse gratis en **GitHub Pages**.
 
@@ -30,11 +34,11 @@ Abre `main.js` y edita el objeto `CONFIG` del principio. Desde ahí se rellenan 
 | `rsvp`, `canciones` | Cómo se reciben las respuestas (ver más abajo) |
 | `checklistClave`, `tareasIniciales` | Checklist privada de los novios |
 
-### Textos (`index.html`)
-Busca los textos entre corchetes (`[AÑOS]`, `[NOMBRE_PADRE_NOVIO]`, `[BANCO]`, `[HOTEL]`…) y cámbialos. Cada sección está marcada con un comentario `<!-- ===== N. NOMBRE ===== -->`.
+### Textos pendientes (`index.html`)
+Ya están puestos los novios, los padres, la fecha, el lugar y el programa. Quedan por completar los textos entre corchetes: `[AÑOS]`, `[LUGAR_DONDE_SE_CONOCIERON]`, `[FECHA_LÍMITE]` y `[EMAIL]` (en `main.js`), `[NOMBRE_TIENDA]`, `[BANCO]`, `[NÚMERO DE CUENTA / CCI]` y las respuestas marcadas `[CONFIRMAR]` en Preguntas frecuentes. Cada sección está marcada con un comentario `<!-- ===== N. NOMBRE ===== -->`.
 
 ### Fotos (`assets/images/`)
-Sustituye los archivos manteniendo el nombre:
+Todas las imágenes actuales son marcadores: cada una lleva escrito «Reemplazar: archivo · tamaño». Sustituye los archivos manteniendo **exactamente el mismo nombre** y no hace falta tocar el código:
 
 - `hero.webp` (portada, horizontal ~1600×1000)
 - `novios.webp` (vertical ~900×1100)

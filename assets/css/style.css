@@ -118,6 +118,7 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 .story-photo { margin: 0; }
 .story-photo img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 200px 200px var(--radius) var(--radius); box-shadow: var(--shadow); }
 .story-text p { font-size: 1.08rem; }
+.full-names { margin-top: -.6em; }
 .sign { font: italic 500 1.6rem var(--serif); color: var(--gold); }
 .parents { margin-top: clamp(56px, 8vw, 96px); text-align: center; }
 .parents h3 { font-style: italic; font-weight: 500; color: var(--muted); }
@@ -145,10 +146,11 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 
 /* ---------- 4. Horario (línea de tiempo) ---------- */
 .timeline { list-style: none; padding: 0; margin: 32px 0 0; position: relative; }
-.timeline::before { content: ""; position: absolute; left: 76px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
-.timeline li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 28px; padding: 0 0 28px; position: relative; }
-.timeline li::after { content: ""; position: absolute; left: 72px; top: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2px solid var(--sage); }
+.timeline::before { content: ""; position: absolute; left: 92px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.timeline li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 28px; padding: 0 0 28px; position: relative; }
+.timeline li::after { content: ""; position: absolute; left: 88px; top: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 2px solid var(--sage); }
 .timeline time { font: 600 1.45rem/1.2 var(--serif); color: var(--sage); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timeline time small { font: 500 .8rem var(--sans); color: var(--muted); }
 .timeline h3 { font-size: 1.35rem; margin-bottom: .15em; }
 .timeline p { margin: 0; color: var(--muted); }
 

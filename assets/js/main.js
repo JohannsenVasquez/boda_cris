@@ -6,22 +6,24 @@
 
 const CONFIG = {
   // --- Los novios ---
-  novio: "[NOMBRE_NOVIO]",
-  novia: "[NOMBRE_NOVIA]",
+  novio: "Cris",
+  novia: "Angui",
+  novioCompleto: "Cristopher Ynga Julon",
+  noviaCompleto: "Anguely Yanile Ramos Carranza",
 
   // --- Fecha y hora de la CEREMONIA, con zona horaria (-05:00 = Lima) ---
-  fecha: "2027-10-16T17:00:00-05:00",
+  fecha: "2027-02-22T15:00:00-05:00",
   zonaHoraria: "America/Lima",
-  duracionHoras: 10,                 // para el evento de calendario
+  duracionHoras: 8,                  // para el evento de calendario
 
   // --- Lugar ---
-  ciudad: "[CIUDAD]",
-  lugarNombre: "[LUGAR]",
-  direccion: "[DIRECCIÓN COMPLETA]",
+  ciudad: "Rioja, San Martín",
+  lugarNombre: "Villa Belén Bungalows",
+  direccion: "Carretera Tambo - San Reátegui (a 10 min de Rioja), Centro Poblado El Porvenir, Rioja",
   // Enlace normal de Google Maps (botón "Compartir" → "Copiar enlace")
-  mapsLink: "https://maps.google.com/?q=Plaza+de+Armas+de+Lima",
+  mapsLink: "https://www.google.com/maps/search/?api=1&query=Villa+Bel%C3%A9n+Bungalows+Rioja+San+Mart%C3%ADn",
   // URL del iframe (Compartir → Insertar un mapa → copia solo el src). Vacío = usa el del HTML.
-  mapaEmbed: "",
+  mapaEmbed: "https://www.google.com/maps?q=Villa+Bel%C3%A9n+Bungalows,+Rioja,+San+Mart%C3%ADn&output=embed",
 
   // --- Contacto y plazos ---
   email: "[EMAIL]",                  // donde recibirás RSVP y canciones en modo mailto
@@ -57,7 +59,7 @@ const CONFIG = {
   },
 
   // --- Checklist privada (protección simbólica, se ve en el código) ---
-  checklistClave: "nosotros2027",
+  checklistClave: "crisyangui2027",
   tareasIniciales: [
     "Reservar el lugar", "Contratar fotógrafo", "Enviar invitaciones",
     "Prueba de menú", "Elegir canciones de la ceremonia", "Confirmar bus",
@@ -106,7 +108,7 @@ const CONFIG = {
   const datos = {
     ...CONFIG,
     fechaLarga: fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1),
-    horaCeremonia: fmt({ hour: "2-digit", minute: "2-digit", hour12: false }) + " h",
+    horaCeremonia: fmt({ hour: "numeric", minute: "2-digit", hour12: true }),
     inicialNovio: inicial(CONFIG.novio),
     inicialNovia: inicial(CONFIG.novia),
   };
