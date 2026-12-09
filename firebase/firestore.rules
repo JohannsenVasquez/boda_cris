@@ -20,9 +20,9 @@ service cloud.firestore {
       return conSesion()
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
-          'correo_de_cris@gmail.com',
+          'cristoferyngajulon53@gmail.com',
           'correo_de_angui@gmail.com',
-          'correo_de_johannsen@gmail.com'
+          'johann.vc98@gmail.com'
         ];
     }
     function mesasPublicadas() {
