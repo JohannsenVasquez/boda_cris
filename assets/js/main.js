@@ -51,17 +51,21 @@ const CONFIG = {
   // --- Firebase: guarda confirmaciones, mesas y el panel privado ---
   // Pega aquí los datos de firebaseConfig de tu proyecto (guía: firebase/COMO-CONFIGURAR.md).
   // Mientras apiKey esté vacío, la web funciona igual pero el RSVP usa el modo de respaldo (rsvp.modo).
-  firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: "",
-  },
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+   const firebaseConfig = {
+     apiKey: "AIzaSyC2FPXNS4ylSj6IRFTYLK8a3R-YlfXqKPU",
+     authDomain: "boda-cris-1d590.firebaseapp.com",
+     projectId: "boda-cris-1d590",
+     storageBucket: "boda-cris-1d590.firebasestorage.app",
+     messagingSenderId: "706163944922",
+     appId: "1:706163944922:web:dc536d49bc92e4dc78e4e3",
+     measurementId: "G-ZH4YD8GG0S"
+   };
   // Correos que pueden entrar al panel privado (#admin). DEBEN coincidir con firebase/firestore.rules
   admins: [
-    "CORREO_DE_CRIS@gmail.com",
+    "cristoferyngajulon53@gmail.com",
     "CORREO_DE_ANGUI@gmail.com",
-    "CORREO_DE_JOHANNSEN@gmail.com",
+    "johann.vc98@gmail.com",
   ],
 
   // --- Mesa de regalos ---
