@@ -8,12 +8,12 @@
        Personalización rápida:
        1. Cambia los datos del evento en assets/js/main.js (objeto CONFIG).
           Los nombres, la fecha y el lugar se rellenan solos en todo el HTML.
-       2. Sustituye las imágenes de assets/images/ (mismo nombre, formato WebP).
+       2. Sustituye las fotos de la carpeta fotos/ (mismo nombre). Tamaños en fotos/LEEME.md.
        3. Revisa los textos marcados con [CORCHETES] en este archivo.
        ============================================================ -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cris &amp; Angui · Nuestra boda</title>
-  <meta name="claude:search" content="Página web de una boda en una sola página: portada con cuenta regresiva, historia de los novios, galería, horario del día, mapa del lugar, formulario de confirmación de asistencia, código de vestimenta, regalos, preguntas frecuentes y un código QR para compartir fotos. Diseño sobrio en verde salvia y blanco cálido, como una invitación impresa.">
+  <meta name="claude:search" content="Página web de una boda en una sola página: portada con cuenta regresiva, historia de los novios, galería, horario del día, mapa del lugar, formulario de confirmación de asistencia, buscador de mesas, panel privado para los novios, código de vestimenta, regalos, preguntas frecuentes y un código QR para compartir fotos. Diseño sobrio en verde salvia y blanco cálido, como una invitación impresa.">
 
   <!-- SEO y redes sociales: cambia textos y la URL final de tu sitio -->
   <meta name="description" content="Cris y Angui se casan el 22 de febrero de 2027 en Rioja. Toda la información de nuestra boda: horario, lugar, confirmación de asistencia y más.">
@@ -21,8 +21,8 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Cris &amp; Angui · Nuestra boda">
   <meta property="og:description" content="Acompáñanos en nuestro gran día. Confirma tu asistencia aquí.">
-  <!-- og:image debe ser una URL absoluta, p. ej. https://usuario.github.io/boda/assets/images/og-image.jpg -->
-  <meta property="og:image" content="https://johannsenvasquez.github.io/boda_cris/assets/images/og-image.jpg">
+  <!-- og:image debe ser una URL absoluta (la imagen que se ve al compartir el enlace por WhatsApp) -->
+  <meta property="og:image" content="https://johannsenvasquez.github.io/boda_cris/fotos/compartir.jpg">
   <meta property="og:locale" content="es_PE">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -46,6 +46,7 @@
       <a href="#horario">El día</a>
       <a href="#lugar">Lugar</a>
       <a href="#rsvp">Confirmar</a>
+      <a href="#mesas">Mesas</a>
       <a href="#fotos">Fotos</a>
       <a href="#regalos">Regalos</a>
       <a href="#faq">Preguntas</a>
@@ -55,7 +56,7 @@
   <main>
     <!-- ================= 1. HERO / PORTADA ================= -->
     <section class="hero" id="inicio">
-      <img class="hero-img" src="assets/images/hero.webp" alt="" fetchpriority="high">
+      <img class="hero-img" src="fotos/portada.jpg" alt="" fetchpriority="high">
       <div class="hero-inner">
         <p class="hero-pre">Nos casamos</p>
         <h1 class="hero-names">
@@ -79,7 +80,7 @@
     <section class="band" id="historia">
       <div class="wrap story">
         <figure class="story-photo">
-          <img src="assets/images/novios.webp" alt="Foto de los novios" loading="lazy" width="900" height="1100">
+          <img src="fotos/novios.jpg" alt="Foto de los novios" loading="lazy" width="1200" height="1500">
         </figure>
         <div class="story-text">
           <h2>Nuestra historia</h2>
@@ -94,11 +95,11 @@
       <div class="wrap parents">
         <h3>Con la bendición de nuestros padres</h3>
         <div class="parents-grid">
-          <!-- [PADRES] Cambia nombres y fotos (assets/images/padre-1..4.webp) -->
-          <article class="parent"><img src="assets/images/padre-1.webp" alt="Foto de Atilano Ynga Castro" loading="lazy" width="500" height="500"><h4>Atilano Ynga Castro</h4><p>Padre del novio</p></article>
-          <article class="parent"><img src="assets/images/padre-2.webp" alt="Foto de Martha Julon Burga" loading="lazy" width="500" height="500"><h4>Martha Julon Burga</h4><p>Madre del novio</p></article>
-          <article class="parent"><img src="assets/images/padre-3.webp" alt="Foto de Rodomiro Ramos Ruiz" loading="lazy" width="500" height="500"><h4>Rodomiro Ramos Ruiz</h4><p>Padre de la novia</p></article>
-          <article class="parent"><img src="assets/images/padre-4.webp" alt="Foto de Rese Meary Carranza Bautista" loading="lazy" width="500" height="500"><h4>Rese Meary Carranza Bautista</h4><p>Madre de la novia</p></article>
+          <!-- [PADRES] Fotos en fotos/padre-novio.jpg, madre-novio.jpg, padre-novia.jpg, madre-novia.jpg -->
+          <article class="parent"><img src="fotos/padre-novio.jpg" alt="Foto de Atilano Ynga Castro" loading="lazy" width="600" height="600"><h4>Atilano Ynga Castro</h4><p>Padre del novio</p></article>
+          <article class="parent"><img src="fotos/madre-novio.jpg" alt="Foto de Martha Julon Burga" loading="lazy" width="600" height="600"><h4>Martha Julon Burga</h4><p>Madre del novio</p></article>
+          <article class="parent"><img src="fotos/padre-novia.jpg" alt="Foto de Rodomiro Ramos Ruiz" loading="lazy" width="600" height="600"><h4>Rodomiro Ramos Ruiz</h4><p>Padre de la novia</p></article>
+          <article class="parent"><img src="fotos/madre-novia.jpg" alt="Foto de Rese Meary Carranza Bautista" loading="lazy" width="600" height="600"><h4>Rese Meary Carranza Bautista</h4><p>Madre de la novia</p></article>
         </div>
       </div>
     </section>
@@ -108,18 +109,9 @@
       <div class="wrap">
         <h2>Galería</h2>
         <p class="lead">Algunos momentos que nos trajeron hasta aquí.</p>
-        <!-- Añade o quita <button> según tus fotos (6-12). Optimiza a WebP (~200 KB) antes de subirlas. -->
-        <div class="gallery">
-          <button class="g g-tall" data-full="assets/images/galeria-1.webp"><img src="assets/images/galeria-1.webp" alt="Los novios" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-2.webp"><img src="assets/images/galeria-2.webp" alt="La pedida de mano" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-3.webp"><img src="assets/images/galeria-3.webp" alt="El lugar de la boda" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-4.webp"><img src="assets/images/galeria-4.webp" alt="Nuestro primer viaje" loading="lazy"></button>
-          <button class="g g-tall" data-full="assets/images/galeria-5.webp"><img src="assets/images/galeria-5.webp" alt="Con nuestros padres" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-6.webp"><img src="assets/images/galeria-6.webp" alt="El anillo" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-7.webp"><img src="assets/images/galeria-7.webp" alt="El jardín" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-8.webp"><img src="assets/images/galeria-8.webp" alt="Con amigos" loading="lazy"></button>
-          <button class="g" data-full="assets/images/galeria-9.webp"><img src="assets/images/galeria-9.webp" alt="Los novios al atardecer" loading="lazy"></button>
-        </div>
+        <!-- La galería se genera desde CONFIG.galeria (main.js): añade o quita líneas allí
+             y sube las fotos a la carpeta fotos/. Ver tamaños en fotos/LEEME.md -->
+        <div class="gallery" data-gallery></div>
       </div>
       <!-- Visor de fotos ampliadas -->
       <div class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
@@ -210,17 +202,19 @@
         <h2>Confirma tu asistencia</h2>
         <p class="lead">Por favor, responde antes del <strong data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</strong>.</p>
         <!--
-          CÓMO RECIBIR LAS RESPUESTAS (elige una opción en CONFIG.rsvp dentro de main.js):
-          a) "mailto": al enviar se abre el correo del invitado con las respuestas ya escritas.
-             No necesita nada más, pero depende de que el invitado tenga correo configurado.
-          b) "googleForm" (recomendado): crea un Google Form con las mismas preguntas,
-             abre "Obtener enlace prellenado", rellena valores de prueba y copia el enlace.
-             De ahí salen los ids "entry.123456" de cada pregunta. Pon la URL que termina en
-             /formResponse en CONFIG.rsvp.googleFormAction y los ids en CONFIG.rsvp.campos.
-             Las respuestas llegarán a una hoja de Google Sheets.
-          c) Servicio externo (Formspree, Getform, Basin...): cambia el atributo action del
-             <form> por la URL que te dé el servicio, añade method="POST" y pon CONFIG.rsvp.modo = "nativo".
+          DÓNDE SE GUARDAN LAS RESPUESTAS
+          · Con Firebase configurado (CONFIG.firebase en main.js): el invitado entra con su cuenta
+            de Google y su respuesta se guarda en la base de datos Firestore, a su nombre y correo.
+            Puede volver y cambiarla. Los novios la ven en el panel privado (#admin).
+          · Sin Firebase: se usa CONFIG.rsvp.modo ("mailto" o "googleForm"), como respaldo.
+          Guía paso a paso: firebase/COMO-CONFIGURAR.md
         -->
+        <!-- Barra de sesión: la rellena datos.js -->
+        <div class="auth-bar" data-auth-bar hidden>
+          <p data-auth-text></p>
+          <button class="btn btn-outline btn-small" type="button" data-logout>Salir</button>
+        </div>
+        <p class="small" data-auth-hint hidden>Para guardar tu respuesta te pediremos entrar con tu cuenta de Google (Gmail). Así confirmamos que el correo es tuyo y puedes cambiar tu respuesta cuando quieras.</p>
         <form class="form" id="rsvp-form" novalidate>
           <label>Nombre y apellidos
             <input name="nombre" autocomplete="name" required>
@@ -236,29 +230,51 @@
                 <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
               </select>
             </label>
+            <label data-companions-names>Nombres de tus acompañantes (uno por línea)
+              <textarea name="nombresAcompanantes" rows="2" placeholder="Ej.: María Pérez"></textarea>
+            </label>
             <label>Alergias o requisitos alimentarios
               <input name="alergias" placeholder="Vegetariano, sin gluten, alergia a frutos secos…">
             </label>
             <fieldset>
               <legend>¿Necesitarás movilidad desde Rioja?</legend>
-              <label class="choice"><input type="radio" name="bus" value="Sí"> Sí, necesito movilidad</label>
-              <label class="choice"><input type="radio" name="bus" value="No" checked> No, llego por mi cuenta</label>
+              <label class="choice"><input type="radio" name="movilidad" value="Sí"> Sí, necesito movilidad</label>
+              <label class="choice"><input type="radio" name="movilidad" value="No" checked> No, llego por mi cuenta</label>
             </fieldset>
           </div>
           <label>Mensaje para los novios (opcional)
             <textarea name="mensaje" rows="3"></textarea>
           </label>
           <p class="form-error" role="alert" hidden></p>
-          <button class="btn" type="submit">Enviar confirmación</button>
+          <button class="btn" type="submit" data-rsvp-submit>Enviar confirmación</button>
         </form>
         <div class="form-done" id="rsvp-done" hidden tabindex="-1">
           <h3>¡Gracias!</h3>
           <p data-done-text>Hemos preparado tu respuesta.</p>
-          <div class="btn-row">
+          <button class="btn btn-outline" type="button" data-edit-rsvp hidden>Cambiar mi respuesta</button>
+          <div class="btn-row" data-mail-row>
             <a class="btn" data-mail href="#">Enviar por correo</a>
             <button class="btn btn-outline" data-copy>Copiar respuesta</button>
           </div>
-          <p class="small">Si el botón de correo no se abre, escríbenos a <strong data-cfg="email">[EMAIL]</strong> y pega tu respuesta.</p>
+          <p class="small" data-mail-row>Si el botón de correo no se abre, escríbenos a <strong data-cfg="email">[EMAIL]</strong> y pega tu respuesta.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MESAS: los invitados buscan dónde se sientan =================
+         Los novios arman las mesas en el panel privado (#admin) y las publican con un interruptor.
+         Hasta entonces aquí solo se muestra un aviso. -->
+    <section class="band" id="mesas">
+      <div class="wrap">
+        <h2>Encuentra tu mesa</h2>
+        <p class="lead" data-mesas-status>La distribución de mesas se publicará unos días antes de la boda.</p>
+        <div data-mesas-public hidden>
+          <label class="search">
+            <span>Escribe tu nombre</span>
+            <input type="search" data-mesa-search placeholder="Ej.: Martha" autocomplete="off">
+          </label>
+          <p class="mesa-result" data-mesa-result aria-live="polite"></p>
+          <div class="mesas-grid" data-mesas-grid></div>
         </div>
       </div>
     </section>
@@ -285,36 +301,31 @@
     <!-- ================= 3.1 ÁLBUM COLABORATIVO CON QR ================= -->
     <section class="band band-soft" id="fotos">
       <!--
-        CÓMO CREAR EL ÁLBUM COMPARTIDO (GitHub Pages no puede recibir archivos, por eso usamos un servicio externo):
+        CÓMO CREAR EL ÁLBUM COMPARTIDO (GitHub Pages no puede recibir archivos; usamos Google Fotos)
+        Guía completa y comparación con Dropbox: README.md, sección "Álbum de fotos".
 
-        OPCIÓN A · Google Fotos (recomendada)
-          1. Abre photos.google.com → "Compartir" (o Biblioteca → Álbumes) → "Nuevo álbum".
-          2. Ponle nombre, por ejemplo "Boda N & N".
-          3. Pulsa "Compartir" → activa "Colaborar" (permite que otros añadan fotos)
-             y "Compartir enlace".
-          4. Copia el enlace (https://photos.app.goo.gl/...) y pégalo en CONFIG.albumUrl (main.js).
+        Google Fotos (recomendado: cada invitado puede borrar o volver a subir SUS fotos)
+          1. photos.google.com → "Nuevo álbum" → nombre "Boda Cris & Angui".
+          2. "Compartir" → activa "Colaborar" y "Compartir enlace".
+          3. Copia el enlace (https://photos.app.goo.gl/...) en CONFIG.albumUrl (main.js).
 
-        OPCIÓN B · Dropbox "Solicitar archivos" (los invitados suben sin cuenta)
-          1. dropbox.com → "Solicitar archivos" → "Nueva solicitud".
-          2. Elige la carpeta de destino, sin fecha límite.
-          3. Copia el enlace (https://www.dropbox.com/request/...) en CONFIG.albumUrl.
-
-        El QR se genera en el navegador con assets/js/qrcode.js (librería MIT de un solo archivo,
-        sin conexión a terceros). Es estático: el enlace va dentro del dibujo y nunca caduca.
-        Para imprimirlo en las mesas, pulsa "Descargar QR" y obtendrás un PNG en alta resolución.
+        CONFIG.albumDesde controla desde cuándo se ve el QR en la web (por defecto, el día de la boda),
+        para que nadie entre al álbum antes. El QR se genera en el navegador (assets/js/qrcode.js, MIT).
+        Es estático: el enlace va dentro del dibujo y no caduca.
       -->
       <div class="wrap qr-wrap">
         <div>
           <h2>Comparte tus fotos</h2>
           <p class="lead">Escanea el QR y sube las fotos que hagas durante la boda. Queremos ver la fiesta con tus ojos.</p>
+          <p class="small" data-album-wait hidden>El código QR aparecerá aquí el día de la boda.</p>
           <ol class="steps">
             <li>Abre la cámara de tu celular y apunta al código.</li>
             <li>Toca el enlace que aparece.</li>
-            <li>Sube tus fotos y vídeos. ¡Listo!</li>
+            <li>Entra con tu cuenta de Google y sube tus fotos y videos. Si te equivocas, puedes borrar las que subiste.</li>
           </ol>
-          <p><a class="link" data-album-link href="#" target="_blank" rel="noopener">Si el QR no funciona, pulsa aquí</a></p>
+          <p data-album-only><a class="link" data-album-link href="#" target="_blank" rel="noopener">Si el QR no funciona, pulsa aquí</a></p>
         </div>
-        <figure class="qr-card">
+        <figure class="qr-card" data-album-only>
           <canvas id="qr" width="240" height="240" role="img" aria-label="Código QR del álbum de fotos"></canvas>
           <figcaption>Álbum de la boda</figcaption>
           <button class="btn btn-outline btn-small" data-qr-download>Descargar QR</button>
@@ -358,26 +369,88 @@
       </div>
     </section>
 
-    <!-- ================= 3.3 CHECKLIST PRIVADA DE LOS NOVIOS =================
-         Oculta para invitados: se abre en #novios o pulsando el enlace discreto del pie.
-         La contraseña está en CONFIG.checklistClave. OJO: es una protección simbólica
-         (cualquiera que lea el código fuente puede verla). No guardes datos sensibles.
-         Las tareas se guardan solo en el navegador de quien las marca. Si no la quieres,
-         borra esta sección completa. -->
-    <section class="band" id="novios" hidden>
-      <div class="wrap narrow">
-        <h2>Checklist de los novios</h2>
-        <form class="form form-inline" id="lock-form">
-          <label>Contraseña <input type="password" name="clave" autocomplete="off"></label>
-          <button class="btn" type="submit">Entrar</button>
-          <p class="form-error" role="alert" hidden>Contraseña incorrecta.</p>
-        </form>
-        <div id="checklist" hidden>
-          <ul class="tasks"></ul>
-          <form class="form form-inline" id="task-form">
-            <label>Nueva tarea <input name="t" required></label>
-            <button class="btn" type="submit">Añadir</button>
-          </form>
+    <!-- ================= PANEL PRIVADO DE LOS NOVIOS (#admin) =================
+         Solo visible al abrir la dirección terminada en #admin (o el enlace "Novios" del pie).
+         Solo pueden ver datos los correos de CONFIG.admins Y de firebase/firestore.rules:
+         la base de datos rechaza a cualquier otro, aunque modifique esta página. -->
+    <section class="band admin" id="admin" hidden>
+      <div class="wrap">
+        <div class="admin-head">
+          <h2>Panel de los novios</h2>
+          <div class="auth-bar" data-admin-bar hidden>
+            <p data-admin-who></p>
+            <button class="btn btn-outline btn-small" type="button" data-logout>Salir</button>
+          </div>
+        </div>
+        <div data-admin-login>
+          <p class="lead" data-admin-msg>Entra con tu cuenta de Google. Solo los correos autorizados pueden ver este panel.</p>
+          <button class="btn" type="button" data-admin-signin>Entrar con Google</button>
+        </div>
+
+        <div data-admin-panel hidden>
+          <div class="tabs" role="tablist">
+            <button role="tab" aria-selected="true" data-tab="confirmados">Confirmados</button>
+            <button role="tab" aria-selected="false" data-tab="mesas">Mesas</button>
+            <button role="tab" aria-selected="false" data-tab="canciones">Canciones</button>
+            <button role="tab" aria-selected="false" data-tab="pendientes">Pendientes</button>
+          </div>
+
+          <!-- Confirmados -->
+          <div class="tab-panel" data-panel="confirmados">
+            <div class="stats" data-stats></div>
+            <div class="btn-row start">
+              <button class="btn btn-small" type="button" data-csv>Descargar Excel (CSV)</button>
+              <button class="btn btn-outline btn-small" type="button" data-manual-toggle>Añadir invitado a mano</button>
+            </div>
+            <form class="form manual" data-manual-form hidden>
+              <p class="small">Para quien no tiene cuenta de Google y te confirmó por WhatsApp o llamada.</p>
+              <label>Nombre y apellidos <input name="nombre" required></label>
+              <label>Asistencia
+                <select name="asistencia"><option>Sí</option><option>No</option></select>
+              </label>
+              <label>Acompañantes <input name="acompanantes" type="number" min="0" max="6" value="0"></label>
+              <label>Nombres de acompañantes (uno por línea) <textarea name="nombresAcompanantes" rows="2"></textarea></label>
+              <label>Alergias <input name="alergias"></label>
+              <label>Movilidad
+                <select name="movilidad"><option>No</option><option>Sí</option></select>
+              </label>
+              <button class="btn" type="submit">Guardar</button>
+            </form>
+            <div class="scroll">
+              <table class="guests stack">
+                <thead><tr><th>Nombre</th><th>Asiste</th><th>Acomp.</th><th>Acompañantes</th><th>Alergias</th><th>Movilidad</th><th>Mensaje</th><th>Correo</th><th>Fecha</th><th></th></tr></thead>
+                <tbody data-guests></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Mesas -->
+          <div class="tab-panel" data-panel="mesas" hidden>
+            <label class="switch">
+              <input type="checkbox" data-publish>
+              <span>Publicar las mesas para los invitados</span>
+            </label>
+            <p class="small" data-publish-note></p>
+            <div class="btn-row start">
+              <button class="btn btn-small" type="button" data-add-mesa>Nueva mesa</button>
+            </div>
+            <div class="unassigned" data-unassigned></div>
+            <div class="mesas-grid admin-mesas" data-admin-mesas></div>
+          </div>
+
+          <!-- Canciones -->
+          <div class="tab-panel" data-panel="canciones" hidden>
+            <ul class="admin-songs" data-admin-songs></ul>
+          </div>
+
+          <!-- Pendientes (checklist): se guarda en Firestore, la ven los 3 administradores -->
+          <div class="tab-panel" data-panel="pendientes" hidden>
+            <ul class="tasks" data-tasks></ul>
+            <form class="form form-inline" data-task-form>
+              <label>Nueva tarea <input name="t" required></label>
+              <button class="btn" type="submit">Añadir</button>
+            </form>
+          </div>
         </div>
       </div>
     </section>
@@ -393,7 +466,7 @@
       <a href="#inicio">Volver arriba</a>
       <!-- Enlace opcional a GitHub: borra esta línea si no lo quieres -->
       <a href="https://github.com/JohannsenVasquez/boda_cris" target="_blank" rel="noopener">Hecho con cariño · GitHub</a>
-      <a href="#novios" class="discreet">Novios</a>
+      <a href="#admin" class="discreet">Novios</a>
     </p>
   </footer>
 
@@ -402,5 +475,7 @@
 
   <script src="assets/js/qrcode.js"></script>
   <script src="assets/js/main.js"></script>
+  <!-- Firebase: confirmaciones, mesas y panel privado (solo se activa si CONFIG.firebase tiene datos) -->
+  <script type="module" src="assets/js/datos.js"></script>
 </body>
 </html>

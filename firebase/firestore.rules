@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// ==============================================================
+// REGLAS DE SEGURIDAD DE LA BODA (Cloud Firestore)
+// --------------------------------------------------------------
+// Copia TODO este archivo en Firebase → Firestore Database → Reglas → Publicar.
+// 1. Cambia los 3 correos de esAdmin() por los reales, EN MINÚSCULAS,
+//    y que sean los mismos que CONFIG.admins en assets/js/main.js.
+// 2. Estas reglas son la protección real: aunque alguien modifique la página,
+//    la base de datos no le dará datos que no le correspondan.
+// ==============================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Quién es quién ----------
+    function conSesion() {
+      return request.auth != null;
+    }
+    function esAdmin() {
+      return conSesion()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'correo_de_cris@gmail.com',
+          'correo_de_angui@gmail.com',
+          'correo_de_johannsen@gmail.com'
+        ];
+    }
+    function mesasPublicadas() {
+      return exists(/databases/$(database)/documents/ajustes/publico)
+        && get(/databases/$(database)/documents/ajustes/publico).data.mesasPublicadas == true;
+    }
+
+    // ---------- Validación de una confirmación ----------
+    function rsvpValido(d) {
+      return d.keys().hasOnly(['email', 'nombre', 'asistencia', 'acompanantes', 'nombresAcompanantes',
+                               'alergias', 'movilidad', 'mensaje', 'creado', 'actualizado'])
+        && d.email == request.auth.token.email
+        && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 120
+        && d.asistencia in ['Sí', 'No']
+        && d.acompanantes is int && d.acompanantes >= 0 && d.acompanantes <= 6
+        && d.nombresAcompanantes is string && d.nombresAcompanantes.size() <= 600
+        && d.alergias is string && d.alergias.size() <= 300
+        && d.movilidad in ['Sí', 'No']
+        && d.mensaje is string && d.mensaje.size() <= 1000
+        && d.actualizado == request.time;
+    }
+
+    // ---------- Confirmaciones: cada invitado solo ve y edita la suya ----------
+    // El id del documento es el uid de su cuenta de Google.
+    match /confirmaciones/{uid} {
+      allow read: if esAdmin() || (conSesion() && request.auth.uid == uid);
+      allow create, update: if esAdmin()
+        || (conSesion() && request.auth.uid == uid
+            && request.auth.token.email_verified == true
+            && rsvpValido(request.resource.data));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Mesas: todos las ven cuando los novios las publican ----------
+    match /mesas/{mesa} {
+      allow read: if esAdmin() || mesasPublicadas();
+      allow write: if esAdmin();
+    }
+
+    // ---------- Ajustes públicos (interruptor de mesas publicadas) ----------
+    match /ajustes/publico {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // ---------- Canciones: cualquiera sugiere, solo los novios leen ----------
+    match /canciones/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['cancion', 'nombre', 'creado'])
+        && request.resource.data.cancion is string
+        && request.resource.data.cancion.size() > 0 && request.resource.data.cancion.size() <= 150
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80
+        && request.resource.data.creado == request.time;
+      allow read, update, delete: if esAdmin();
+    }
+
+    // ---------- Lista de pendientes de los novios ----------
+    match /pendientes/{id} {
+      allow read, write: if esAdmin();
+    }
+
+    // Todo lo demás, cerrado.
+  }
+}

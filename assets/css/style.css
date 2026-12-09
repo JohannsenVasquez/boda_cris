@@ -217,6 +217,73 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 .tasks .done { text-decoration: line-through; color: var(--muted); }
 .tasks button { border: 0; background: none; color: var(--muted); font-size: 1.3rem; width: 44px; height: 44px; cursor: pointer; }
 
+/* ---------- Sesión (RSVP y panel) ---------- */
+.auth-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 20px; padding: 10px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+.auth-bar p { margin: 0; font-size: .92rem; color: var(--muted); overflow-wrap: anywhere; }
+.btn-row.start { justify-content: flex-start; margin-top: 0; }
+.form-done [data-edit-rsvp] { margin-top: 8px; }
+
+/* ---------- Mesas públicas ---------- */
+.search { display: grid; gap: 6px; max-width: 420px; margin-top: 20px; font-weight: 500; font-size: .95rem; }
+.search input { min-height: 48px; padding: 10px 14px; font: 400 16px var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.mesa-result { min-height: 1.6em; margin: 12px 0 0; font: italic 500 1.3rem var(--serif); color: var(--gold); }
+.mesas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-top: 20px; }
+.mesa { padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .3s, box-shadow .3s; }
+.mesa h3 { margin-bottom: .2em; color: var(--sage); }
+.mesa ul { list-style: none; padding: 0; margin: 8px 0 0; font-size: .95rem; }
+.mesa li { padding: 3px 0; }
+.mesa li.hit { font-weight: 600; color: var(--gold); }
+.mesa-hit { border-color: var(--gold); box-shadow: var(--shadow); }
+
+/* ---------- Panel privado ---------- */
+.admin { background: var(--bg-soft); }
+.admin-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.admin-head .auth-bar { margin: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 24px 0 20px; border-bottom: 1px solid var(--line); }
+.tabs button { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 500 .95rem var(--sans); cursor: pointer; }
+.tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--sage); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; margin-bottom: 18px; }
+.stat { padding: 14px; background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); }
+.stat b { display: block; font: 600 2rem/1 var(--serif); color: var(--sage); font-variant-numeric: tabular-nums; }
+.stat span { font-size: .85rem; color: var(--muted); }
+.manual { max-width: 520px; padding: 18px; background: var(--card); border-radius: var(--radius); margin-bottom: 18px; }
+.scroll { overflow-x: auto; margin-top: 16px; }
+.guests { width: 100%; border-collapse: collapse; font-size: .9rem; background: var(--card); }
+.guests th, .guests td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.guests th { font-weight: 500; color: var(--muted); white-space: nowrap; }
+.guests td.num { text-align: right; }
+.guests tr.is-no td { color: var(--muted); }
+.del { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 500 .82rem var(--sans); cursor: pointer; white-space: nowrap; }
+.del[data-armado] { border-color: #b4553f; color: #b4553f; }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; cursor: pointer; }
+.switch input { width: 22px; height: 22px; accent-color: var(--sage); }
+.unassigned { margin: 16px 0 0; padding: 14px 16px; background: var(--card); border-radius: var(--radius); border: 1px dashed var(--line); }
+.unassigned p { margin: 0 0 .4em; }
+.mesa-admin { display: grid; gap: 10px; align-content: start; }
+.mesa-admin.over { border-color: #b4553f; }
+.mesa-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mesa-label, .mesa-cap { display: flex; align-items: center; gap: 8px; font: 600 1.2rem var(--serif); color: var(--sage); }
+.mesa-cap { font: 500 .9rem var(--sans); color: var(--muted); }
+.mesa-admin input, .mesa-admin select { min-height: 42px; padding: 6px 10px; font: 400 16px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); width: 100%; }
+.mesa-admin .mesa-num, .mesa-cap input { width: 72px; }
+.badge { padding: 2px 10px; border-radius: 999px; background: var(--bg-soft); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.badge.full { background: var(--sage); color: #fff; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px; border-radius: 999px; background: var(--bg-soft); font-size: .88rem; }
+.chips button { width: 30px; height: 30px; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; border-radius: 50%; }
+.mesa-admin > .del { justify-self: start; }
+.admin-songs { list-style: none; padding: 0; margin: 0; }
+.admin-songs li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+
+/* Tabla de invitados como fichas en el celular */
+@media (max-width: 640px) {
+  .guests thead { display: none; }
+  .guests tr { display: grid; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .guests td { display: flow-root; border: 0; padding: 3px 0 3px 7.5em; text-align: left !important; }
+  .guests td::before { content: attr(data-l); float: left; width: 7em; margin-left: -7.5em; color: var(--muted); font-size: .82rem; }
+  .guests td:empty { display: none; }
+}
+
 /* ---------- 10. Footer ---------- */
 .footer { background: var(--deep); color: var(--deep-ink); text-align: center; padding: 64px 18px 40px; }
 .footer-names { font: 500 2.4rem var(--serif); margin-bottom: .2em; }

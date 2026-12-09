@@ -29,14 +29,46 @@ const CONFIG = {
   email: "[EMAIL]",                  // donde recibirás RSVP y canciones en modo mailto
   fechaLimiteRsvp: "[FECHA_LÍMITE]", // texto libre, p. ej. "15 de agosto"
 
-  // --- Álbum compartido para el QR (ver comentario en la sección #fotos del HTML) ---
+  // --- Álbum compartido para el QR (ver README, sección "Álbum de fotos") ---
   albumUrl: "https://photos.app.goo.gl/TU-ALBUM-COMPARTIDO",
+  // Desde cuándo se muestra el QR en la web. "" = siempre visible.
+  albumDesde: "2027-02-22T00:00:00-05:00",
+
+  // --- Galería: archivos dentro de la carpeta fotos/ (añade o quita líneas) ---
+  // alta: true ocupa dos filas (úsalo con fotos verticales)
+  galeria: [
+    { archivo: "galeria-01.jpg", texto: "Los novios", alta: true },
+    { archivo: "galeria-02.jpg", texto: "La pedida de mano" },
+    { archivo: "galeria-03.jpg", texto: "El lugar de la boda" },
+    { archivo: "galeria-04.jpg", texto: "Nuestro primer viaje" },
+    { archivo: "galeria-05.jpg", texto: "Con nuestros padres", alta: true },
+    { archivo: "galeria-06.jpg", texto: "El anillo" },
+    { archivo: "galeria-07.jpg", texto: "Villa Belén" },
+    { archivo: "galeria-08.jpg", texto: "Con amigos" },
+    { archivo: "galeria-09.jpg", texto: "Al atardecer" },
+  ],
+
+  // --- Firebase: guarda confirmaciones, mesas y el panel privado ---
+  // Pega aquí los datos de firebaseConfig de tu proyecto (guía: firebase/COMO-CONFIGURAR.md).
+  // Mientras apiKey esté vacío, la web funciona igual pero el RSVP usa el modo de respaldo (rsvp.modo).
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    appId: "",
+  },
+  // Correos que pueden entrar al panel privado (#admin). DEBEN coincidir con firebase/firestore.rules
+  admins: [
+    "CORREO_DE_CRIS@gmail.com",
+    "CORREO_DE_ANGUI@gmail.com",
+    "CORREO_DE_JOHANNSEN@gmail.com",
+  ],
 
   // --- Mesa de regalos ---
   regalosUrl: "https://www.ejemplo.com/lista-de-bodas",
 
-  // --- Confirmación de asistencia ---
-  // modo: "mailto" | "googleForm" | "nativo" (ver comentario en la sección #rsvp)
+  // --- Confirmación de asistencia SIN Firebase (respaldo) ---
+  // modo: "mailto" | "googleForm" | "nativo"
   rsvp: {
     modo: "mailto",
     googleFormAction: "https://docs.google.com/forms/d/e/TU_ID/formResponse",
@@ -46,7 +78,8 @@ const CONFIG = {
       asistencia: "entry.2222222222",
       acompanantes: "entry.3333333333",
       alergias: "entry.4444444444",
-      bus: "entry.5555555555",
+      movilidad: "entry.5555555555",
+      nombresAcompanantes: "entry.9999999999",
       mensaje: "entry.6666666666",
     },
   },
@@ -58,12 +91,6 @@ const CONFIG = {
     campos: { cancion: "entry.7777777777", nombre: "entry.8888888888" },
   },
 
-  // --- Checklist privada (protección simbólica, se ve en el código) ---
-  checklistClave: "crisyangui2027",
-  tareasIniciales: [
-    "Reservar el lugar", "Contratar fotógrafo", "Enviar invitaciones",
-    "Prueba de menú", "Elegir canciones de la ceremonia", "Confirmar bus",
-  ],
 };
 
 /* Todo el código va dentro de un bloque para no ensuciar el ámbito global */
@@ -100,6 +127,10 @@ const CONFIG = {
     }
     toast("Copiado");
   }
+
+  const usaFirebase = Boolean(CONFIG.firebase && CONFIG.firebase.apiKey);
+  // Herramientas compartidas con datos.js (módulo de Firebase)
+  window.boda = { toast, copy, store, usaFirebase };
 
   /* ---------- 0. Rellenar los datos de CONFIG en el HTML ---------- */
   const fmt = (opts) => new Intl.DateTimeFormat("es-PE", { timeZone: CONFIG.zonaHoraria, ...opts }).format(boda);
@@ -186,7 +217,14 @@ const CONFIG = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  /* ---------- 3. Galería con visor ---------- */
+  /* ---------- 3. Galería (se crea desde CONFIG.galeria) con visor ---------- */
+  const galeria = $("[data-gallery]");
+  CONFIG.galeria.forEach((f) => {
+    const b = Object.assign(document.createElement("button"), { className: "g" + (f.alta ? " g-tall" : ""), type: "button" });
+    b.dataset.full = "fotos/" + f.archivo;
+    b.append(Object.assign(document.createElement("img"), { src: "fotos/" + f.archivo, alt: f.texto, loading: "lazy" }));
+    galeria.append(b);
+  });
   const fotos = $$(".gallery .g");
   const lb = $(".lightbox"), lbImg = $(".lightbox img");
   let actual = 0, ultimoFoco = null;
@@ -222,10 +260,21 @@ const CONFIG = {
 
   /* ---------- 6. RSVP ---------- */
   const rsvp = $("#rsvp-form"), done = $("#rsvp-done"), err = $(".form-error", rsvp), ifYes = $(".if-yes", rsvp);
-  rsvp.addEventListener("change", () => {
+  const nombresAcomp = $("[data-companions-names]", rsvp);
+  const ajustarFormulario = () => {
     ifYes.hidden = rsvp.asistencia.value === "No";
-  });
+    nombresAcomp.hidden = rsvp.acompanantes.value === "0";
+  };
+  rsvp.addEventListener("change", ajustarFormulario);
+  ajustarFormulario();
+  window.boda.ajustarFormulario = ajustarFormulario;
+  if (usaFirebase) $$("[data-mail-row]").forEach((el) => (el.hidden = true));
   rsvp.addEventListener("submit", async (e) => {
+    if (usaFirebase) {                            // lo gestiona datos.js
+      e.preventDefault();
+      if (!window.bodaDatosListo) { err.textContent = "Conectando con la base de datos… inténtalo en unos segundos."; err.hidden = false; }
+      return;
+    }
     if (CONFIG.rsvp.modo === "nativo") return; // lo gestiona el servicio externo del atributo action
     e.preventDefault();
     const v = Object.fromEntries(new FormData(rsvp));
@@ -235,11 +284,11 @@ const CONFIG = {
       return;
     }
     err.hidden = true;
-    if (v.asistencia === "No") { v.acompanantes = "0"; v.bus = "No"; v.alergias = ""; }
+    if (v.asistencia === "No") { v.acompanantes = "0"; v.movilidad = "No"; v.alergias = ""; v.nombresAcompanantes = ""; }
     const resumen = [
       `Nombre: ${v.nombre.trim()}`, `Asistencia: ${v.asistencia}`,
-      `Acompañantes: ${v.acompanantes}`, `Alergias / dieta: ${v.alergias || "—"}`,
-      `Bus: ${v.bus}`, `Mensaje: ${v.mensaje || "—"}`,
+      `Acompañantes: ${v.acompanantes}`, `Nombres: ${v.nombresAcompanantes || "—"}`,
+      `Alergias / dieta: ${v.alergias || "—"}`, `Movilidad: ${v.movilidad}`, `Mensaje: ${v.mensaje || "—"}`,
     ].join("\n");
 
     if (CONFIG.rsvp.modo === "googleForm") {
@@ -269,6 +318,7 @@ const CONFIG = {
   pintarCanciones();
   songForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (usaFirebase) return;                      // lo gestiona datos.js
     const v = Object.fromEntries(new FormData(songForm));
     if (!v.cancion.trim()) return;
     if (CONFIG.canciones.modo === "googleForm" && CONFIG.canciones.googleFormAction) {
@@ -300,6 +350,9 @@ const CONFIG = {
         if (qr.isDark(r, c))
           ctx.fillRect(Math.floor((c + 4) * celda), Math.floor((r + 4) * celda), Math.ceil(celda), Math.ceil(celda));
   }
+  const albumAbierto = !CONFIG.albumDesde || Date.now() >= new Date(CONFIG.albumDesde).getTime();
+  $$("[data-album-only]").forEach((el) => (el.hidden = !albumAbierto));
+  $("[data-album-wait]").hidden = albumAbierto;
   const qrCanvas = $("#qr");
   if (window.qrcode) {
     dibujarQR(qrCanvas, CONFIG.albumUrl, 480); // 480 px internos → nítido en pantallas retina
@@ -322,43 +375,14 @@ const CONFIG = {
     if (d.open) faqs.forEach((o) => o !== d && (o.open = false));
   }));
 
-  /* ---------- Checklist privada de los novios ---------- */
-  const priv = $("#novios"), lockForm = $("#lock-form"), lista = $("#checklist"), tasksEl = $(".tasks");
-  let tareas = store.get("boda-tareas", CONFIG.tareasIniciales.map((t) => ({ t, ok: false })));
-  const guardarTareas = () => store.set("boda-tareas", tareas);
-  function pintarTareas() {
-    tasksEl.replaceChildren(...tareas.map((x, i) => {
-      const li = document.createElement("li");
-      const label = document.createElement("label");
-      const cb = Object.assign(document.createElement("input"), { type: "checkbox", checked: x.ok });
-      const span = Object.assign(document.createElement("span"), { textContent: x.t, className: x.ok ? "done" : "" });
-      cb.addEventListener("change", () => { tareas[i].ok = cb.checked; guardarTareas(); pintarTareas(); });
-      label.append(cb, span);
-      const del = Object.assign(document.createElement("button"), { textContent: "×", type: "button" });
-      del.setAttribute("aria-label", `Borrar “${x.t}”`);
-      del.addEventListener("click", () => { tareas.splice(i, 1); guardarTareas(); pintarTareas(); });
-      li.append(label, del);
-      return li;
-    }));
-  }
-  function mostrarPrivada() { priv.hidden = location.hash !== "#novios"; }
-  addEventListener("hashchange", mostrarPrivada);
-  mostrarPrivada();
-  if (store.get("boda-desbloqueado", false)) { lockForm.hidden = true; lista.hidden = false; pintarTareas(); }
-  lockForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const ok = lockForm.clave.value === CONFIG.checklistClave;
-    $(".form-error", lockForm).hidden = ok;
-    if (!ok) return;
-    store.set("boda-desbloqueado", true);
-    lockForm.hidden = true; lista.hidden = false; pintarTareas();
-  });
-  $("#task-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const t = e.target.t.value.trim();
-    if (!t) return;
-    tareas.push({ t, ok: false }); guardarTareas(); pintarTareas(); e.target.reset();
-  });
+  /* ---------- Panel privado: visible solo con #admin en la dirección ---------- */
+  const admin = $("#admin");
+  const mostrarAdmin = () => {
+    admin.hidden = location.hash !== "#admin";
+    if (!admin.hidden) admin.scrollIntoView();
+  };
+  addEventListener("hashchange", mostrarAdmin);
+  mostrarAdmin();
 
   /* ---------- Aparición suave de secciones al hacer scroll ---------- */
   if ("IntersectionObserver" in window) {
