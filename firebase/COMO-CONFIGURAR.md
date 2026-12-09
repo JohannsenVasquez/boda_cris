@@ -47,7 +47,7 @@ El plan gratuito (Spark) alcanza de sobra para una boda: 50 000 lecturas y 20 00
 
 ### 5. Poner las reglas de seguridad
 1. En Firestore, pestaña **Reglas**.
-2. Borra lo que haya y pega todo el contenido de [`firestore.rules`](firestore.rules).
+2. Borra lo que haya y pega todo el contenido del archivo `firebase/firestore.rules` de este repositorio: [ver el archivo](https://github.com/JohannsenVasquez/boda_cris/blob/main/firebase/firestore.rules) · [versión para copiar (texto plano)](https://raw.githubusercontent.com/JohannsenVasquez/boda_cris/main/firebase/firestore.rules).
 3. Cambia los 3 correos de `esAdmin()` por los de Cris, Angui y Johannsen, **en minúsculas**.
 4. **Publicar**.
 5. Pon esos mismos 3 correos en `CONFIG.admins` (`assets/js/main.js`).
