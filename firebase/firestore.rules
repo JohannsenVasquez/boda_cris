@@ -5,7 +5,7 @@ rules_version = '2';
 // --------------------------------------------------------------
 // Copia TODO este archivo en Firebase → Firestore Database → Reglas → Publicar.
 // 1. Los correos de esAdmin() deben estar EN MINÚSCULAS y ser los mismos
-//    que CONFIG.admins en assets/js/main.js (cuando tengan el de Angie, cámbienlo aquí y allá).
+//    que CONFIG.admins en assets/js/main.js.
 // 2. Estas reglas son la protección real: aunque alguien modifique la página,
 //    la base de datos no le dará datos que no le correspondan.
 //
@@ -28,7 +28,7 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
           'cristoferyngajulon53@gmail.com',
-          'correo_de_angie@gmail.com',
+          'angieramoscarranza72@gmail.com',
           'johann.vc98@gmail.com'
         ];
     }

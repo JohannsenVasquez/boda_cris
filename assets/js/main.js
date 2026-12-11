@@ -62,7 +62,7 @@ const CONFIG = {
   // Correos que pueden entrar al panel privado (#admin). DEBEN coincidir con firebase/firestore.rules
   admins: [
     "cristoferyngajulon53@gmail.com",
-    "CORREO_DE_ANGIE@gmail.com",
+    "angieramoscarranza72@gmail.com",
     "johann.vc98@gmail.com",
   ],
 
