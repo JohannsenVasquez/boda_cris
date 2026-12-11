@@ -27,7 +27,7 @@ const CONFIG = {
 
   // --- Contacto y plazos ---
   email: "[EMAIL]",                  // donde recibirás RSVP y canciones en modo mailto
-  fechaLimiteRsvp: "[FECHA_LÍMITE]", // texto libre, p. ej. "15 de agosto"
+  fechaLimiteRsvp: "2 de enero de 2027", // texto libre
 
   // --- Álbum compartido para el QR y el enlace "haz clic aquí" ---
   // 👉 Cuando crees el álbum en Dropbox ("Solicitar archivos"), pega aquí su enlace.
@@ -446,9 +446,18 @@ const CONFIG = {
         if (qr.isDark(r, c))
           ctx.fillRect(Math.floor((c + 4) * celda), Math.floor((r + 4) * celda), Math.ceil(celda), Math.ceil(celda));
   }
+  // Sin Firebase: el QR aparece desde CONFIG.albumDesde.
+  // Con Firebase: lo deciden los novios con el interruptor del Panel de Novios → Fotos
+  // (la sección queda oculta hasta que lo activen; ver boda.mostrarFotos más abajo).
   const albumAbierto = !CONFIG.albumDesde || Date.now() >= new Date(CONFIG.albumDesde).getTime();
   const albumListo = /^https?:\/\//.test(CONFIG.albumUrl || "");
   $$("[data-album-only]").forEach((el) => (el.hidden = !albumAbierto));
+  window.boda.mostrarFotos = (visible) => {
+    $("#fotos").hidden = !visible;
+    $$("[data-nav-fotos]").forEach((a) => (a.hidden = !visible));
+    if (visible) { $$("[data-album-only]").forEach((el) => (el.hidden = false)); $("[data-album-wait]").hidden = true; }
+  };
+  if (usaFirebase) window.boda.mostrarFotos(false);
   // Mientras no se pegue el enlace real de Dropbox, se oculta el enlace y se avisa
   $$("[data-album-link]").forEach((a) => (a.hidden = !albumListo));
   $("[data-album-pendiente]").hidden = albumListo;

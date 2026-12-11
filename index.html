@@ -31,7 +31,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- ?v=... obliga a los navegadores a bajar la versión nueva: cámbialo cuando edites CSS o JS -->
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='8' fill='none' stroke='%235f7560' stroke-width='2.5'/%3E%3Ccircle cx='20' cy='16' r='8' fill='none' stroke='%23b08d57' stroke-width='2.5'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -70,7 +71,7 @@
       <a href="#rsvp">Confirmar</a>
       <a href="#confirmados">Confirmados</a>
       <a href="#dedicatorias">Mensajes</a>
-      <a href="#fotos">Fotos</a>
+      <a href="#fotos" data-nav-fotos>Fotos</a>
       <a href="#faq">Preguntas</a>
       <!-- Solo aparece cuando entra un administrador (lo muestra datos.js) -->
       <a href="#admin" class="nav-admin" data-nav-admin hidden>Panel de Novios</a>
@@ -110,8 +111,8 @@
         <div class="story-text">
           <h2 class="titulo izq" data-kicker="Con amor">Nuestra historia</h2>
           <!-- [TEXTO] Cuenta en 3-5 líneas cómo se conocieron -->
-          <p>Nos conocimos hace [AÑOS] años en [LUGAR_DONDE_SE_CONOCIERON]. Lo que empezó como una conversación sin importancia se convirtió en viajes, domingos largos y una certeza: queríamos compartir la vida.</p>
-          <p>Ahora queremos celebrarlo con las personas que nos han acompañado en el camino. Gracias por ser parte de nuestra historia.</p>
+          <p>Nos conocimos en la iglesia, cuando teníamos 15 años. Entre cantos, servicios y conversaciones al salir, nació una amistad que poco a poco se volvió amor. Crecimos juntos, aprendimos a esperar, a cuidarnos y a poner a Dios en el centro de todo lo que soñábamos.</p>
+          <p>Desde aquel día hasta hoy hemos caminado de la mano, y así seguiremos hasta el final. Ahora queremos celebrarlo con las personas que nos han acompañado en el camino. Gracias por ser parte de nuestra historia.</p>
           <p class="sign"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angie</span></p>
           <p class="small full-names"><span data-cfg="novioCompleto">Cristopher Ynga Julon</span> y <span data-cfg="noviaCompleto">Anguely Yanile Ramos Carranza</span></p>
         </div>
@@ -256,7 +257,7 @@
     <section class="band" id="rsvp">
       <div class="wrap narrow">
         <h2 class="titulo" data-kicker="Te esperamos">Confirma tu asistencia</h2>
-        <p class="lead">Por favor, responde antes del <strong data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</strong>.</p>
+        <p class="lead">Por favor, responde antes del <strong data-cfg="fechaLimiteRsvp">2 de enero de 2027</strong>.</p>
         <!--
           DÓNDE SE GUARDAN LAS RESPUESTAS
           · Con Firebase configurado (CONFIG.firebase en main.js): el invitado entra con su cuenta
@@ -403,7 +404,7 @@
         <!-- Igual que el RSVP: usa CONFIG.canciones.googleFormAction o deja el modo "mailto". -->
         <form class="form form-inline" id="song-form">
           <label>Canción y artista
-            <input name="cancion" placeholder="Ej.: Vivir mi vida · Marc Anthony" required>
+            <input name="cancion" placeholder="Ej.: Hasta mi final · Il Divo" required>
           </label>
           <label>Tu nombre
             <input name="nombre" autocomplete="name">
@@ -462,7 +463,7 @@
           <details><summary>¿Cómo puedo movilizarme?</summary><p>Puedes ir en tu movilidad de uso personal o privado, o tomar una carrera en mototaxi, auto, etc. desde Rioja o Nueva Cajamarca. Si vas a tomar una carrera de regreso por la noche, te recomendamos coordinarla con anticipación.</p><p>El hecho es que queremos contar con tu presencia: si tienes alguna dificultad para movilizarte, avísanos y te ayudamos.</p></details>
           <details><summary>¿A qué hora debo llegar?</summary><p>La bienvenida es a las <span data-cfg="horaCeremonia">3:00 p. m.</span> y el cortejo empieza a las 4:00 p. m. Te sugerimos llegar con tiempo para acomodarte, saludar y no perderte la entrada.</p></details>
           <details><summary>¿Puedo llevar acompañantes?</summary><p>Tu invitación te lo indica: si te llegó un enlace familiar, al confirmar podrás escribir los nombres de quienes vienen contigo. Si es individual, la invitación es solo para ti. Si tienes alguna duda, escríbenos con confianza.</p></details>
-          <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el <span data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</span>. Nos ayuda mucho para organizar las mesas y la comida. Si cambian tus planes después, escríbenos.</p></details>
+          <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el <span data-cfg="fechaLimiteRsvp">2 de enero de 2027</span>. Nos ayuda mucho para organizar las mesas y la comida. Si cambian tus planes después, escríbenos.</p></details>
           <details><summary>¿Cómo sé si mi confirmación llegó?</summary><p>Al enviar el formulario verás una tarjeta de agradecimiento y tu nombre aparecerá en la «Lista de confirmados». Puedes cambiar tu respuesta cuando quieras con «Cambiar mi respuesta».</p></details>
           <details><summary>¿Qué me pongo?</summary><p>El código es formal de jardín. En febrero hace calor en Rioja y puede llover: elige telas frescas, zapatos cómodos para el césped y lleva un paraguas por si acaso. Más detalles al final de la página.</p></details>
           <details><summary>¿Puedo tomar fotos y videos?</summary><p>¡Claro! Nos encantará verlas. Súbelas al álbum compartido con el código QR de la sección «Comparte tus fotos».</p></details>
@@ -513,6 +514,7 @@
             <button role="tab" aria-selected="false" data-tab="invitaciones">Invitaciones</button>
             <button role="tab" aria-selected="false" data-tab="mensajes">Mensajes</button>
             <button role="tab" aria-selected="false" data-tab="mesas">Mesas</button>
+            <button role="tab" aria-selected="false" data-tab="fotos">Fotos</button>
             <button role="tab" aria-selected="false" data-tab="canciones">Canciones</button>
             <button role="tab" aria-selected="false" data-tab="pendientes">Pendientes</button>
           </div>
@@ -579,6 +581,15 @@
             <ul class="admin-msgs" data-admin-msgs></ul>
           </div>
 
+          <!-- Fotos: mostrar u ocultar la sección "Comparte tus fotos" -->
+          <div class="tab-panel" data-panel="fotos" hidden>
+            <label class="switch">
+              <input type="checkbox" data-fotos-switch>
+              <span>Mostrar «Comparte tus fotos» a los invitados</span>
+            </label>
+            <p class="small" data-fotos-note></p>
+          </div>
+
           <!-- Mesas -->
           <div class="tab-panel" data-panel="mesas" hidden>
             <label class="switch">
@@ -628,9 +639,9 @@
   <!-- Aviso flotante para acciones (copiar, enviar...) -->
   <div class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/qrcode.js"></script>
-  <script src="assets/js/main.js"></script>
+  <script src="assets/js/qrcode.js?v=20261211c"></script>
+  <script src="assets/js/main.js?v=20261211c"></script>
   <!-- Firebase: confirmaciones, mesas y panel privado (solo se activa si CONFIG.firebase tiene datos) -->
-  <script type="module" src="assets/js/datos.js"></script>
+  <script type="module" src="assets/js/datos.js?v=20261211c"></script>
 </body>
 </html>

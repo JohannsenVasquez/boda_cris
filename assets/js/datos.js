@@ -80,7 +80,7 @@ async function iniciar() {
   }
   window.bodaDatosListo = true;
   // Datos compartidos entre la parte pública y el Panel de Novios
-  const estado = { esAdmin: false, confirmaciones: [], invitaciones: [], lista: [], dedicatorias: [], mesas: [], canciones: [], pendientes: [], publicadas: false };
+  const estado = { esAdmin: false, confirmaciones: [], invitaciones: [], lista: [], dedicatorias: [], mesas: [], canciones: [], pendientes: [], publicadas: false, fotos: false };
   const proveedor = new A.GoogleAuthProvider();
   proveedor.setCustomParameters({ prompt: "select_account" });
 
@@ -338,6 +338,8 @@ async function iniciar() {
 
   F.onSnapshot(F.doc(db, "ajustes", "publico"), (snap) => {
     const publicadas = snap.exists() && snap.data().mesasPublicadas === true;
+    // Sección "Comparte tus fotos": visible solo cuando los novios la activan
+    B.mostrarFotos(snap.exists() && snap.data().fotosVisibles === true);
     mesasPublic.hidden = !publicadas;
     mesasStatus.textContent = publicadas
       ? "Busca tu nombre para ver en qué mesa te sentarás."
@@ -392,7 +394,9 @@ async function iniciar() {
     escuchar("pendientes", "pendientes", (a, b) => (a.creado?.seconds || 0) - (b.creado?.seconds || 0));
     escuchar("invitaciones", "invitaciones", porFecha);
     subs.push(F.onSnapshot(F.doc(db, "ajustes", "publico"), (s) => {
-      estado.publicadas = s.exists() && s.data().mesasPublicadas === true; pintarAdmin();
+      estado.publicadas = s.exists() && s.data().mesasPublicadas === true;
+      estado.fotos = s.exists() && s.data().fotosVisibles === true;
+      pintarAdmin();
     }));
   }
 
@@ -400,7 +404,7 @@ async function iniciar() {
     // Conserva el foco del campo que se esté editando al redibujar
     const activo = document.activeElement?.dataset?.foco;
     if (!estado.esAdmin) return;
-    pintarConfirmados(); pintarInvitaciones(); pintarMensajes(); pintarMesasAdmin(); pintarCanciones(); pintarPendientes();
+    pintarConfirmados(); pintarInvitaciones(); pintarMensajes(); pintarMesasAdmin(); pintarFotosAdmin(); pintarCanciones(); pintarPendientes();
     if (activo) $(`[data-foco="${activo}"]`)?.focus();
   }
 
@@ -639,7 +643,19 @@ async function iniciar() {
 
   /* ----- 4b. Mesas ----- */
   const publish = $("[data-publish]");
-  publish.addEventListener("change", () => F.setDoc(F.doc(db, "ajustes", "publico"), { mesasPublicadas: publish.checked }));
+  publish.addEventListener("change", () => F.setDoc(F.doc(db, "ajustes", "publico"), { mesasPublicadas: publish.checked }, { merge: true }));
+
+  /* ----- 4b-bis. Fotos: interruptor de la sección "Comparte tus fotos" ----- */
+  const fotosSwitch = $("[data-fotos-switch]");
+  fotosSwitch.addEventListener("change", () => F.setDoc(F.doc(db, "ajustes", "publico"), { fotosVisibles: fotosSwitch.checked }, { merge: true })
+    .then(() => B.toast(fotosSwitch.checked ? "Sección de fotos visible" : "Sección de fotos oculta"))
+    .catch((e) => { console.error(e); B.toast("No se pudo cambiar. Inténtalo de nuevo."); }));
+  function pintarFotosAdmin() {
+    fotosSwitch.checked = estado.fotos;
+    $("[data-fotos-note]").textContent = estado.fotos
+      ? "Visible: los invitados ven la sección con el QR y el enlace para subir fotos."
+      : "Oculta: la sección y el enlace «Fotos» del menú no se muestran a los invitados.";
+  }
   $("[data-add-mesa]").addEventListener("click", () => {
     const numero = Math.max(0, ...estado.mesas.map((m) => m.numero || 0)) + 1;
     F.addDoc(F.collection(db, "mesas"), { numero, nombre: "", capacidad: 8, invitados: [] });

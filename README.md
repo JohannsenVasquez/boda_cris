@@ -37,7 +37,7 @@ Edita el objeto `CONFIG` del principio. Desde ahí se rellenan solos en toda la 
 | `firebase`, `admins` | Base de datos y correos con acceso al panel privado |
 
 ### Textos pendientes (`index.html`)
-Quedan por completar los textos entre corchetes: `[AÑOS]`, `[LUGAR_DONDE_SE_CONOCIERON]`, `[FECHA_LÍMITE]` y `[EMAIL]` (en `main.js`), el enlace de Dropbox en `CONFIG.albumUrl`.
+Quedan por completar `[EMAIL]` (en `main.js`) y el enlace de Dropbox en `CONFIG.albumUrl`. La sección «Comparte tus fotos» se muestra u oculta desde el Panel de Novios → *Fotos*. Si cambias CSS o JS, sube también el número `?v=` de los enlaces al final de `index.html` para que los celulares no usen la versión vieja guardada.
 
 ### Fotos (`fotos/`)
 Sube cada foto a `fotos/` con el **mismo nombre** que el marcador y aparece en la web en 1-2 minutos. Tamaños recomendados y cómo reducir el peso: [fotos/LEEME.md](fotos/LEEME.md).
