@@ -151,7 +151,7 @@ const CONFIG = {
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("class", clase); svg.setAttribute("aria-hidden", "true");
     const use = document.createElementNS(ns, "use");
-    use.setAttribute("href", "#i-" + nombre);
+    use.setAttribute("href", "#" + (nombre.startsWith("a-") ? nombre : "i-" + nombre)); // "a-..." = iconos animados
     svg.append(use);
     return svg;
   }
@@ -182,18 +182,15 @@ const CONFIG = {
 
   /* ---------- 5.1 ¿Dónde alojarse? (tarjetas desde CONFIG.hoteles) ---------- */
   const crear = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos.filter((h) => h != null)); return n; };
+  // Fila compacta: icono + nombre (+ ciudad pequeña). Toda la fila abre Google Maps.
   $("[data-hoteles]").replaceChildren(...(CONFIG.hoteles || []).map((h) => {
     const donde = [h.direccion, h.ciudad, "San Martín"].filter(Boolean).join(", ");
     const maps = h.maps || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${h.nombre} ${donde}`);
-    return crear("article", { className: "hotel" },
+    const lugar = h.direccion ? `${h.direccion}, ${h.ciudad}` : h.ciudad;
+    return crear("li", {}, crear("a", { className: "hotel-fila", href: maps, target: "_blank", rel: "noopener", title: `${h.nombre} · ${lugar} (abrir en Google Maps)` },
       icono("cama", "hotel-ic"),
-      crear("h3", { textContent: h.nombre }),
-      crear("p", { className: "ciudad", textContent: h.ciudad }),
-      crear("p", { className: "dir" }, icono("pin"), h.direccion ? `${h.direccion}, ${h.ciudad}` : h.ciudad),
-      h.texto ? crear("p", { className: "txt", textContent: h.texto }) : null,
-      crear("div", { className: "acciones-hotel" },
-        crear("a", { className: "btn btn-outline btn-small", href: maps, target: "_blank", rel: "noopener", textContent: "Ver en Google Maps" }),
-        h.web ? crear("a", { className: "btn btn-outline btn-small", href: h.web, target: "_blank", rel: "noopener", textContent: "Reservar" }) : null));
+      crear("span", { className: "hotel-nombre" }, crear("b", { textContent: h.nombre }), crear("small", { textContent: lugar })),
+      icono("pin", "hotel-pin")));
   }));
 
   /* ---------- Navegación: menú móvil y fondo al hacer scroll ---------- */

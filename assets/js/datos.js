@@ -252,17 +252,42 @@ async function iniciar() {
   /* ==============================================================
      1c. DEDICATORIAS (mensajes públicos sin nombre)
      ============================================================== */
-  const dedCaja = $("[data-dedicatorias]"), dedEstado = $("[data-ded-estado]");
-  const nombreIcono = { corazon: "Con cariño", hombre: "De un invitado", mujer: "De una invitada", pareja: "De una pareja", familia: "De una familia", nino: "De un niño o niña" };
+  // Muro compacto: burbujas pequeñas con un icono ANIMADO según el tipo de invitado
+  // (distinto al icono que eligió en el formulario): corazón que late, moño que se mueve,
+  // flor que gira, anillos que brindan, casita que salta y globo que flota.
+  const dedCaja = $("[data-dedicatorias]"), dedEstado = $("[data-ded-estado]"), dedMas = $("[data-ded-mas]");
+  const animado = { corazon: "latido", hombre: "mono", mujer: "flor", pareja: "anillos", familia: "casa", nino: "globo" };
+  const quien = { corazon: "Con cariño", hombre: "De un invitado", mujer: "De una invitada", pareja: "De una pareja", familia: "De una familia", nino: "De un niño o niña" };
+  const VISIBLES = 12;
+  let verTodos = false, dedicatorias = [];
+  function pintarDedicatorias() {
+    dedEstado.hidden = dedicatorias.length > 0;
+    dedMas.hidden = verTodos || dedicatorias.length <= VISIBLES;
+    dedMas.textContent = `Ver más mensajes (${Math.max(0, dedicatorias.length - VISIBLES)})`;
+    const lista = verTodos ? dedicatorias : dedicatorias.slice(0, VISIBLES);
+    dedCaja.replaceChildren(...lista.map((d, i) => {
+      const tipo = ICONOS.includes(d.icono) ? d.icono : "corazon";
+      const burbuja = el("button", { type: "button", className: "burbuja", title: quien[tipo] },
+        B.icono("a-" + animado[tipo], "ani ani-" + animado[tipo]),
+        el("span", { className: "burbuja-txt", textContent: d.texto }));
+      burbuja.style.setProperty("--i", i % 12); // desfase de la animación para que no se muevan todos a la vez
+      burbuja.setAttribute("aria-label", `${quien[tipo]}: ${d.texto}`);
+      // Toca para leer completo un mensaje largo (y otra vez para recogerlo)
+      burbuja.addEventListener("click", () => burbuja.classList.toggle("abierta"));
+      return burbuja;
+    }));
+    // Solo se puede abrir si el texto de verdad está cortado
+    requestAnimationFrame(() => $$(".burbuja", dedCaja).forEach((b) => {
+      const t = $(".burbuja-txt", b);
+      b.classList.toggle("larga", t.scrollHeight > t.clientHeight + 2);
+    }));
+  }
+  dedMas.addEventListener("click", () => { verTodos = true; pintarDedicatorias(); });
   F.onSnapshot(F.collection(db, "dedicatorias"), (qs) => {
-    const ds = qs.docs.map((d) => ({ id: d.id, ...d.data() }))
+    dedicatorias = qs.docs.map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (b.actualizado?.seconds || 0) - (a.actualizado?.seconds || 0));
-    estado.dedicatorias = ds;
-    dedEstado.hidden = ds.length > 0;
-    dedCaja.replaceChildren(...ds.map((d) => el("figure", { className: "dedicatoria" },
-      B.icono(ICONOS.includes(d.icono) ? d.icono : "corazon"),
-      el("blockquote", { textContent: d.texto }),
-      el("small", { textContent: nombreIcono[d.icono] || "Con cariño" }))));
+    estado.dedicatorias = dedicatorias;
+    pintarDedicatorias();
     if (estado.esAdmin) pintarAdmin();
   }, (e) => console.error(e));
 

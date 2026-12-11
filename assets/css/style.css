@@ -738,3 +738,62 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
   .hotel { padding: 26px 22px 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .lista-conf li { animation: none; } }
+
+/* =================================================================
+   VERSIÓN COMPACTA: hoteles en filas y mensajes en burbujas
+   ================================================================= */
+
+/* --- Hoteles: icono + nombre; toda la fila abre Google Maps --- */
+.hoteles { list-style: none; padding: 0; margin: 24px auto 0; max-width: 760px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.hotel-fila {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; transition: border-color .2s, transform .2s;
+}
+.hotel-fila:hover, .hotel-fila:focus-visible { border-color: var(--gold); transform: translateY(-1px); }
+.hotel-fila .hotel-ic { flex: none; width: 34px; height: 34px; padding: 7px; }
+.hotel-nombre { display: grid; line-height: 1.25; }
+.hotel-nombre b { font-weight: 500; }
+.hotel-nombre small { font-size: .78rem; color: var(--muted); }
+.hotel-pin { flex: none; width: 18px; height: 18px; margin-left: auto; color: var(--sage); }
+.hoteles-nota { margin-top: 18px; }
+
+/* --- Mensajes: muro de burbujas pequeñas --- */
+.dedicatorias { columns: 4 200px; column-gap: 10px; margin-top: 24px; }
+.burbuja {
+  break-inside: avoid; display: flex; gap: 8px; align-items: flex-start; width: 100%; margin: 0 0 10px; padding: 10px 12px;
+  font: inherit; text-align: left; color: var(--ink); cursor: default;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--line)); border-radius: 14px 14px 14px 4px;
+  box-shadow: 0 6px 14px -12px rgb(60 30 30 / .5); animation: aparecer .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms);
+}
+.burbuja:nth-child(3n+2) { border-radius: 14px 14px 4px 14px; }
+.burbuja-txt {
+  font-size: .88rem; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.burbuja.larga { cursor: pointer; }
+.burbuja.larga:not(.abierta) .burbuja-txt { -webkit-mask: linear-gradient(#000 60%, #0000); mask: linear-gradient(#000 60%, #0000); }
+.burbuja.abierta .burbuja-txt { -webkit-line-clamp: unset; line-clamp: unset; display: block; }
+.ani { flex: none; width: 22px; height: 22px; margin-top: 1px; transform-origin: 50% 50%; }
+
+/* Animaciones suaves y desfasadas (cada burbuja empieza en otro momento) */
+.ani { animation-duration: 2.4s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-delay: calc(var(--i, 0) * -0.37s); }
+.ani-latido  { animation-name: ani-latido; animation-duration: 1.6s; }
+.ani-mono    { animation-name: ani-mono; }
+.ani-flor    { animation-name: ani-flor; animation-duration: 8s; animation-timing-function: linear; }
+.ani-anillos { animation-name: ani-anillos; animation-duration: 2.8s; }
+.ani-casa    { animation-name: ani-casa; animation-duration: 2s; transform-origin: 50% 100%; }
+.ani-globo   { animation-name: ani-globo; animation-duration: 3.2s; }
+@keyframes ani-latido  { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 28% { transform: scale(1.06); } }
+@keyframes ani-mono    { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+@keyframes ani-flor    { to { transform: rotate(360deg); } }
+@keyframes ani-anillos { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-10deg) scale(1.05); } 55% { transform: rotate(6deg); } }
+@keyframes ani-casa    { 0%, 100% { transform: translateY(0) scaleY(1); } 30% { transform: translateY(-3px) scaleY(1.03); } 45% { transform: translateY(0) scaleY(.96); } }
+@keyframes ani-globo   { 0%, 100% { transform: translateY(1px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(4deg); } }
+
+@media (max-width: 600px) {
+  .dedicatorias { columns: 2; column-gap: 8px; }
+  .burbuja { padding: 9px 10px; gap: 6px; margin-bottom: 8px; }
+  .burbuja-txt { font-size: .84rem; }
+  .ani { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .ani, .burbuja { animation: none; } }
