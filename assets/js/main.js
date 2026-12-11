@@ -80,8 +80,6 @@ const CONFIG = {
       nombre: "entry.1111111111",
       asistencia: "entry.2222222222",
       acompanantes: "entry.3333333333",
-      alergias: "entry.4444444444",
-      movilidad: "entry.5555555555",
       nombresAcompanantes: "entry.9999999999",
       mensaje: "entry.6666666666",
     },
@@ -261,6 +259,36 @@ const CONFIG = {
   const mailto = (asunto, cuerpo) =>
     `mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 
+  /* ---------- Ventana "¡Confirmación recibida!" ---------- */
+  const modal = $("[data-modal]");
+  let focoPrevio = null;
+  function mostrarConfirmacion(c, enviadoPorCorreo = false) {
+    const vienes = c.asistencia === "Sí";
+    $("[data-modal-title]").textContent = vienes ? "¡Confirmación recibida!" : "Respuesta recibida";
+    $("[data-modal-text]").textContent = vienes
+      ? `Gracias, ${c.nombre}. Te esperamos el ${datos.fechaLarga.toLowerCase()} en ${CONFIG.lugarNombre}.`
+      : `Gracias por avisarnos, ${c.nombre}. Te vamos a extrañar.`;
+    if (enviadoPorCorreo) $("[data-modal-text]").textContent += " Falta un paso: envíanos tu respuesta por correo con el botón de abajo.";
+    const filas = [["Asistencia", vienes ? "Sí asistiré" : "No podré asistir"]];
+    if (vienes) filas.push(["Acompañantes", String(c.acompanantes || 0)]);
+    const nombres = String(c.nombresAcompanantes || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    if (vienes && nombres.length) filas.push(["Con", nombres.join(", ")]);
+    if (c.email) filas.push(["Correo", c.email]);
+    $("[data-modal-list]").replaceChildren(...filas.map(([k, v]) => {
+      const li = document.createElement("li");
+      li.append(Object.assign(document.createElement("span"), { textContent: k }), Object.assign(document.createElement("span"), { textContent: v }));
+      return li;
+    }));
+    focoPrevio = document.activeElement;
+    modal.hidden = false;
+    $("[data-modal-close]").focus();
+  }
+  const cerrarModal = () => { modal.hidden = true; focoPrevio?.focus?.(); };
+  $("[data-modal-close]").addEventListener("click", cerrarModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) cerrarModal(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) cerrarModal(); });
+  window.boda.mostrarConfirmacion = mostrarConfirmacion;
+
   /* ---------- 6. RSVP ---------- */
   const rsvp = $("#rsvp-form"), done = $("#rsvp-done"), err = $(".form-error", rsvp), ifYes = $(".if-yes", rsvp);
   const nombresAcomp = $("[data-companions-names]", rsvp);
@@ -287,11 +315,11 @@ const CONFIG = {
       return;
     }
     err.hidden = true;
-    if (v.asistencia === "No") { v.acompanantes = "0"; v.movilidad = "No"; v.alergias = ""; v.nombresAcompanantes = ""; }
+    if (v.asistencia === "No") { v.acompanantes = "0"; v.nombresAcompanantes = ""; }
     const resumen = [
       `Nombre: ${v.nombre.trim()}`, `Asistencia: ${v.asistencia}`,
       `Acompañantes: ${v.acompanantes}`, `Nombres: ${v.nombresAcompanantes || "—"}`,
-      `Alergias / dieta: ${v.alergias || "—"}`, `Movilidad: ${v.movilidad}`, `Mensaje: ${v.mensaje || "—"}`,
+      `Mensaje: ${v.mensaje || "—"}`,
     ].join("\n");
 
     if (CONFIG.rsvp.modo === "googleForm") {
@@ -309,7 +337,7 @@ const CONFIG = {
     $("[data-copy]", done).onclick = () => copy(resumen);
     rsvp.hidden = true;
     done.hidden = false;
-    done.focus();
+    mostrarConfirmacion({ ...v, nombre: v.nombre.trim() }, CONFIG.rsvp.modo !== "googleForm");
   });
 
   /* ---------- 3.3. Canciones sugeridas ---------- */

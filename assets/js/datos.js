@@ -109,10 +109,8 @@ async function iniciar() {
   function rellenar(c) {
     form.nombre.value = c.nombre || "";
     $$('input[name="asistencia"]', form).forEach((r) => (r.checked = r.value === c.asistencia));
-    form.acompanantes.value = String(c.acompanantes ?? 0);
+    form.acompanantes.value = String(Math.min(2, c.acompanantes ?? 0));
     form.nombresAcompanantes.value = c.nombresAcompanantes || "";
-    form.alergias.value = c.alergias || "";
-    $$('input[name="movilidad"]', form).forEach((r) => (r.checked = r.value === (c.movilidad || "No")));
     form.mensaje.value = c.mensaje || "";
     B.ajustarFormulario();
   }
@@ -139,10 +137,11 @@ async function iniciar() {
       email: user.email,
       nombre: v.nombre.trim().slice(0, 120),
       asistencia: v.asistencia,
-      acompanantes: vienes ? Number(v.acompanantes) || 0 : 0,
+      acompanantes: vienes ? Math.min(2, Number(v.acompanantes) || 0) : 0,
       nombresAcompanantes: vienes && v.acompanantes !== "0" ? (v.nombresAcompanantes || "").trim().slice(0, 600) : "",
-      alergias: vienes ? (v.alergias || "").trim().slice(0, 300) : "",
-      movilidad: vienes ? v.movilidad || "No" : "No",
+      // Ya no se preguntan; se envían vacíos por compatibilidad con las reglas anteriores
+      alergias: "",
+      movilidad: "No",
       mensaje: (v.mensaje || "").trim().slice(0, 1000),
       actualizado: F.serverTimestamp(),
     };
@@ -152,7 +151,7 @@ async function iniciar() {
       await F.setDoc(F.doc(db, "confirmaciones", user.uid), datos, { merge: true });
       miConfirmacion = { ...miConfirmacion, ...datos };
       mostrarHecho(miConfirmacion, true);
-      done.focus();
+      B.mostrarConfirmacion(miConfirmacion);
     } catch (e2) {
       console.error(e2);
       err.textContent = "No pudimos guardar tu respuesta. Inténtalo de nuevo en un momento."; err.hidden = false;
@@ -282,58 +281,117 @@ async function iniciar() {
     if (activo) $(`[data-foco="${activo}"]`)?.focus();
   }
 
-  /* ----- 4a. Confirmados ----- */
+  /* ----- 4a. Confirmados: ver, editar y eliminar ----- */
   function pintarConfirmados() {
     const cs = estado.confirmaciones;
     const si = cs.filter((c) => c.asistencia === "Sí"), no = cs.filter((c) => c.asistencia === "No");
     const acomp = si.reduce((t, c) => t + (c.acompanantes || 0), 0);
-    const mov = si.filter((c) => c.movilidad === "Sí").reduce((t, c) => t + 1 + (c.acompanantes || 0), 0);
-    const alerg = si.filter((c) => c.alergias).length;
     $("[data-stats]").replaceChildren(...[
-      [si.length + acomp, "personas asistirán"], [si.length, "invitados confirmaron"], [acomp, "acompañantes"],
-      [no.length, "no podrán ir"], [mov, "necesitan movilidad"], [alerg, "con alergias o dieta"],
+      [si.length + acomp, "personas asistirán"], [si.length, "invitados confirmaron"],
+      [acomp, "acompañantes"], [no.length, "no podrán ir"],
     ].map(([n, t]) => el("div", { className: "stat" }, el("b", { textContent: n }), el("span", { textContent: t }))));
     $("[data-guests]").replaceChildren(...(cs.length ? cs.map((c) => el("tr", { className: c.asistencia === "No" ? "is-no" : "" },
       el("td", { textContent: c.nombre }), el("td", { textContent: c.asistencia }),
       el("td", { textContent: c.acompanantes || 0, className: "num" }),
-      el("td", { textContent: lineas(c.nombresAcompanantes).join(", ") }), el("td", { textContent: c.alergias || "" }),
-      el("td", { textContent: c.movilidad || "" }), el("td", { textContent: c.mensaje || "" }),
+      el("td", { textContent: lineas(c.nombresAcompanantes).join(", ") }),
+      el("td", { textContent: c.mensaje || "" }),
       el("td", { textContent: c.email || "(a mano)" }), el("td", { textContent: fechaCorta(c.actualizado || c.creado) }),
-      el("td", {}, botonBorrar("Borrar", () => F.deleteDoc(F.doc(db, "confirmaciones", c.id))))))
-      : [el("tr", {}, el("td", { colSpan: 10, textContent: "Todavía no hay confirmaciones." }))]));
+      el("td", {}, el("div", { className: "acciones" },
+        el("button", { type: "button", className: "edit", textContent: "Editar", onclick: () => abrirEdicion(c) }),
+        botonBorrar("Eliminar", () => eliminarConfirmacion(c))))))
+      : [el("tr", {}, el("td", { colSpan: 8, textContent: "Todavía no hay confirmaciones." }))]));
     // Etiquetas para la vista de celular (cada fila se muestra como ficha)
     const cab = $$(".guests thead th").map((th) => th.textContent);
     $$("[data-guests] tr").forEach((tr) => [...tr.cells].forEach((td, i) => (td.dataset.l = cab[i] || "")));
   }
-  const columnas = ["Nombre", "Asiste", "Acompañantes", "Nombres acompañantes", "Alergias", "Movilidad", "Mensaje", "Correo", "Mesa", "Fecha"];
+
+  // Quita a una o varias personas de cualquier mesa donde estén
+  async function quitarDeMesas(nombres) {
+    const quitar = new Set(nombres.map(norm));
+    for (const m of estado.mesas) {
+      const fuera = (m.invitados || []).filter((n) => quitar.has(norm(n)));
+      if (fuera.length) await F.updateDoc(F.doc(db, "mesas", m.id), { invitados: F.arrayRemove(...fuera) });
+    }
+  }
+  async function eliminarConfirmacion(c) {
+    try {
+      await F.deleteDoc(F.doc(db, "confirmaciones", c.id));
+      await quitarDeMesas(personasDe(c));
+      B.toast(`Eliminado: ${c.nombre}`);
+    } catch (e) { console.error(e); B.toast("No se pudo eliminar. Inténtalo de nuevo."); }
+  }
+
+  const columnas = ["Nombre", "Asiste", "Acompañantes", "Nombres acompañantes", "Mensaje", "Correo", "Mesa", "Fecha"];
   function filas() {
     const mesaDe = (n) => estado.mesas.find((m) => (m.invitados || []).some((x) => norm(x) === norm(n)))?.numero ?? "";
     return estado.confirmaciones.map((c) => [c.nombre, c.asistencia, c.acompanantes || 0, lineas(c.nombresAcompanantes).join(", "),
-      c.alergias || "", c.movilidad || "", c.mensaje || "", c.email || "", mesaDe(c.nombre), fechaCorta(c.actualizado || c.creado)]);
+      c.mensaje || "", c.email || "", mesaDe(c.nombre), fechaCorta(c.actualizado || c.creado)]);
   }
   $("[data-csv]").addEventListener("click", () => {
     const q = (x) => `"${String(x).replace(/"/g, '""')}"`;
-    const csv = "﻿" + [columnas, ...filas()].map((f) => f.map(q).join(",")).join("\r\n");
+    const csv = "\ufeff" + [columnas, ...filas()].map((f) => f.map(q).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = el("a", { href: url, download: "confirmados-boda.csv" });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  // Alta manual (para quien confirmó por WhatsApp o teléfono)
+  // Formulario para añadir a mano o editar una confirmación
   const manual = $("[data-manual-form]");
-  $("[data-manual-toggle]").addEventListener("click", () => { manual.hidden = !manual.hidden; if (!manual.hidden) manual.nombre.focus(); });
+  let editando = null; // confirmación que se está editando (null = alta nueva)
+  function abrirFormulario(c) {
+    editando = c;
+    manual.reset();
+    $("[data-manual-title]").textContent = c ? `Editar a ${c.nombre}` : "Añadir invitado";
+    $("[data-manual-note]").hidden = Boolean(c);
+    if (c) {
+      manual.nombre.value = c.nombre || "";
+      manual.asistencia.value = c.asistencia || "Sí";
+      manual.acompanantes.value = String(Math.min(2, c.acompanantes || 0));
+      manual.nombresAcompanantes.value = c.nombresAcompanantes || "";
+    }
+    manual.hidden = false;
+    manual.scrollIntoView({ block: "center" });
+    manual.nombre.focus();
+  }
+  const abrirEdicion = (c) => abrirFormulario(c);
+  const cerrarFormulario = () => { manual.hidden = true; editando = null; manual.reset(); };
+  $("[data-manual-toggle]").addEventListener("click", () => (manual.hidden || editando ? abrirFormulario(null) : cerrarFormulario()));
+  $("[data-manual-cancel]").addEventListener("click", cerrarFormulario);
   manual.addEventListener("submit", async (e) => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(manual));
     if (!v.nombre.trim()) return;
-    await F.addDoc(F.collection(db, "confirmaciones"), {
-      email: "", nombre: v.nombre.trim(), asistencia: v.asistencia,
-      acompanantes: Math.max(0, Math.min(6, Number(v.acompanantes) || 0)),
-      nombresAcompanantes: v.nombresAcompanantes.trim(), alergias: v.alergias.trim(), movilidad: v.movilidad,
-      mensaje: "", creado: F.serverTimestamp(), actualizado: F.serverTimestamp(),
-    });
-    manual.reset(); B.toast("Invitado añadido");
+    const vienes = v.asistencia === "Sí";
+    const datos = {
+      nombre: v.nombre.trim().slice(0, 120), asistencia: v.asistencia,
+      acompanantes: vienes ? Math.max(0, Math.min(2, Number(v.acompanantes) || 0)) : 0,
+      nombresAcompanantes: vienes ? v.nombresAcompanantes.trim().slice(0, 600) : "",
+      actualizado: F.serverTimestamp(),
+    };
+    try {
+      if (editando) {
+        const antes = editando;
+        await F.updateDoc(F.doc(db, "confirmaciones", antes.id), datos);
+        // Si cambió el nombre del invitado, lo actualizamos también en su mesa
+        if (antes.nombre !== datos.nombre) {
+          const mesa = estado.mesas.find((m) => (m.invitados || []).some((x) => norm(x) === norm(antes.nombre)));
+          if (mesa) {
+            const viejo = mesa.invitados.find((x) => norm(x) === norm(antes.nombre));
+            await F.updateDoc(F.doc(db, "mesas", mesa.id), { invitados: mesa.invitados.map((x) => (x === viejo ? datos.nombre : x)) });
+          }
+        }
+        // Quien ya no viene (el invitado o acompañantes que se quitaron) sale de las mesas
+        const ahora = new Set(personasDe({ ...antes, ...datos }).map(norm));
+        await quitarDeMesas(personasDe(antes).filter((n) => norm(n) !== norm(antes.nombre) && !ahora.has(norm(n))));
+        if (!vienes) await quitarDeMesas([datos.nombre]);
+        B.toast("Cambios guardados");
+      } else {
+        await F.addDoc(F.collection(db, "confirmaciones"), { email: "", mensaje: "", creado: F.serverTimestamp(), ...datos });
+        B.toast("Invitado añadido");
+      }
+      cerrarFormulario();
+    } catch (e2) { console.error(e2); B.toast("No se pudo guardar. Inténtalo de nuevo."); }
   });
 
   /* ----- 4b. Mesas ----- */

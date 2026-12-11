@@ -37,10 +37,11 @@ service cloud.firestore {
         && d.email == request.auth.token.email
         && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 120
         && d.asistencia in ['Sí', 'No']
-        && d.acompanantes is int && d.acompanantes >= 0 && d.acompanantes <= 6
+        && d.acompanantes is int && d.acompanantes >= 0 && d.acompanantes <= 2
         && d.nombresAcompanantes is string && d.nombresAcompanantes.size() <= 600
-        && d.alergias is string && d.alergias.size() <= 300
-        && d.movilidad in ['Sí', 'No']
+        // alergias y movilidad ya no se preguntan: se aceptan solo vacías/por defecto
+        && (!('alergias' in d) || (d.alergias is string && d.alergias.size() <= 300))
+        && (!('movilidad' in d) || d.movilidad in ['Sí', 'No'])
         && d.mensaje is string && d.mensaje.size() <= 1000
         && d.actualizado == request.time;
     }
