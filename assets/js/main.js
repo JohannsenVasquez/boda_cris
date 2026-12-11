@@ -66,25 +66,6 @@ const CONFIG = {
     "johann.vc98@gmail.com",
   ],
 
-  // --- ¿Dónde alojarse? (sección de hoteles) ---
-  // nombre, direccion, ciudad y un texto breve. "maps" es opcional: si lo dejas vacío
-  // se busca en Google Maps con el nombre y la dirección. "web" (opcional) añade un botón
-  // a Booking o a la página del hotel.
-  // [NOMBRE] Los dos primeros aún no tienen nombre: cuando lo sepas, cámbialo aquí.
-  hoteles: [
-    { nombre: "Hotel", direccion: "Av. Cajamarca Sur N.° 765", ciudad: "Nueva Cajamarca",
-      texto: "Hospedaje en Nueva Cajamarca, sobre la Av. Cajamarca Sur." },
-    { nombre: "Hotel", direccion: "Jr. Libertad", ciudad: "Nueva Cajamarca",
-      texto: "Hospedaje en Nueva Cajamarca, en el jirón Libertad." },
-    { nombre: "Angaiza Hostal", direccion: "Jr. Angaiza 1160", ciudad: "Rioja",
-      texto: "Hostal en Rioja, a unos 10 minutos de Villa Belén." },
-    { nombre: "Hostal Calipso Rioja", direccion: "Jr. Libertad 701", ciudad: "Rioja",
-      texto: "Hostal en Rioja, a unos 10 minutos de Villa Belén." },
-    { nombre: "Gran Bombonaje Rioja Hotel", direccion: "Jr. Angaiza", ciudad: "Rioja",
-      texto: "Hotel en Rioja, a unos 10 minutos de Villa Belén." },
-    { nombre: "Rioja Plaza Hotel", direccion: "", ciudad: "Rioja",
-      texto: "Hotel en Rioja, a unos 10 minutos de Villa Belén." },
-  ],
 
   // --- Confirmación de asistencia SIN Firebase (respaldo) ---
   // modo: "mailto" | "googleForm" | "nativo"
@@ -180,18 +161,6 @@ const CONFIG = {
   $$("[data-album-link]").forEach((a) => (a.href = CONFIG.albumUrl));
   if (CONFIG.mapaEmbed) $("[data-map-iframe]").src = CONFIG.mapaEmbed;
 
-  /* ---------- 5.1 ¿Dónde alojarse? (tarjetas desde CONFIG.hoteles) ---------- */
-  const crear = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos.filter((h) => h != null)); return n; };
-  // Fila compacta: icono + nombre (+ ciudad pequeña). Toda la fila abre Google Maps.
-  $("[data-hoteles]").replaceChildren(...(CONFIG.hoteles || []).map((h) => {
-    const donde = [h.direccion, h.ciudad, "San Martín"].filter(Boolean).join(", ");
-    const maps = h.maps || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${h.nombre} ${donde}`);
-    const lugar = h.direccion ? `${h.direccion}, ${h.ciudad}` : h.ciudad;
-    return crear("li", {}, crear("a", { className: "hotel-fila", href: maps, target: "_blank", rel: "noopener", title: `${h.nombre} · ${lugar} (abrir en Google Maps)` },
-      icono("cama", "hotel-ic"),
-      crear("span", { className: "hotel-nombre" }, crear("b", { textContent: h.nombre }), crear("small", { textContent: lugar })),
-      icono("pin", "hotel-pin")));
-  }));
 
   /* ---------- Navegación: menú móvil y fondo al hacer scroll ---------- */
   const nav = $(".nav"), menu = $("#menu"), toggle = $(".nav-toggle");

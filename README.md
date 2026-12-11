@@ -35,10 +35,9 @@ Edita el objeto `CONFIG` del principio. Desde ahí se rellenan solos en toda la 
 | `albumUrl`, `albumDesde` | Álbum compartido (QR) y desde cuándo se muestra |
 | `galeria` | Lista de fotos de la galería (archivos dentro de `fotos/`) |
 | `firebase`, `admins` | Base de datos y correos con acceso al panel privado |
-| `hoteles` | Hoteles de la sección «¿Dónde alojarse?» (nombre, dirección, ciudad, texto) |
 
 ### Textos pendientes (`index.html`)
-Quedan por completar los textos entre corchetes: `[AÑOS]`, `[LUGAR_DONDE_SE_CONOCIERON]`, `[FECHA_LÍMITE]` y `[EMAIL]` (en `main.js`), el enlace de Dropbox en `CONFIG.albumUrl` y los nombres de los dos hoteles de Nueva Cajamarca en `CONFIG.hoteles`.
+Quedan por completar los textos entre corchetes: `[AÑOS]`, `[LUGAR_DONDE_SE_CONOCIERON]`, `[FECHA_LÍMITE]` y `[EMAIL]` (en `main.js`), el enlace de Dropbox en `CONFIG.albumUrl`.
 
 ### Fotos (`fotos/`)
 Sube cada foto a `fotos/` con el **mismo nombre** que el marcador y aparece en la web en 1-2 minutos. Tamaños recomendados y cómo reducir el peso: [fotos/LEEME.md](fotos/LEEME.md).
