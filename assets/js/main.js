@@ -37,15 +37,12 @@ const CONFIG = {
   // --- Galería: archivos dentro de la carpeta fotos/ (añade o quita líneas) ---
   // alta: true ocupa dos filas (úsalo con fotos verticales)
   galeria: [
-    { archivo: "galeria-01.jpg", texto: "Los novios", alta: true },
-    { archivo: "galeria-02.jpg", texto: "La pedida de mano" },
-    { archivo: "galeria-03.jpg", texto: "El lugar de la boda" },
-    { archivo: "galeria-04.jpg", texto: "Nuestro primer viaje" },
-    { archivo: "galeria-05.jpg", texto: "Con nuestros padres", alta: true },
-    { archivo: "galeria-06.jpg", texto: "El anillo" },
-    { archivo: "galeria-07.jpg", texto: "Villa Belén" },
-    { archivo: "galeria-08.jpg", texto: "Con amigos" },
-    { archivo: "galeria-09.jpg", texto: "Al atardecer" },
+    { archivo: "galeria-01.jpg", texto: "Cris y Angui entre flores", alta: true },
+    { archivo: "galeria-02.jpg", texto: "Un abrazo en el jardín" },
+    { archivo: "galeria-03.jpg", texto: "Junto a la laguna", alta: true },
+    { archivo: "galeria-04.jpg", texto: "El anillo" },
+    { archivo: "galeria-05.jpg", texto: "Nuestro baile" },
+    { archivo: "galeria-06.jpg", texto: "La pedida de mano" },
   ],
 
   // --- Firebase: guarda confirmaciones, mesas y el panel privado ---
