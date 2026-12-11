@@ -346,6 +346,123 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .reveal.in { opacity: 1; transform: none; }
 
+
+/* ==============================================================
+   IDENTIDAD DE CADA SECCIÓN
+   Fondos alternados, títulos con palabra caligráfica y adorno,
+   tarjetas con marco doble de invitación.
+   ============================================================== */
+:root {
+  --sage-soft: light-dark(#e5ebdf, #1b241e);
+  --arena:     light-dark(#f3eadb, #231e18);
+  --orn:       light-dark(#a88a55, #c9a96e);  /* color de adornos */
+  --frame:     light-dark(#d8c7a6, #5b5040);  /* línea interior de tarjetas */
+}
+
+/* --- Fondos por sección (se notan los cambios al bajar) --- */
+#historia   { background: var(--bg); }
+#galeria    { background: var(--sage-soft); }
+#lugar      { background: var(--arena); }
+#rsvp       { background: var(--deep); color: var(--deep-ink); --orn: #d9c08e; }
+#mesas      { background: var(--bg); }
+#canciones  { background: var(--sage-soft); }
+#fotos      { background: var(--arena); }
+#regalos    { background: var(--bg); }
+#faq        { background: var(--sage-soft); }
+#vestimenta { background: var(--deep); color: var(--deep-ink); --orn: #d9c08e; --gold: #e2c98f; }
+
+/* Borde superior ondulado en cada cambio de fondo */
+.band:not(.hero):not(.admin) { position: relative; }
+#galeria::before, #lugar::before, #rsvp::before, #canciones::before, #fotos::before,
+#faq::before, #vestimenta::before, #horario::before, #mesas::before, #regalos::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 18px; pointer-events: none;
+  background: inherit;
+  -webkit-mask: radial-gradient(12px 10px at 12px 0, #0000 98%, #000) -12px 0 / 24px 18px repeat-x;
+          mask: radial-gradient(12px 10px at 12px 0, #0000 98%, #000) -12px 0 / 24px 18px repeat-x;
+  transform: translateY(-17px);
+}
+
+/* --- Títulos: palabra caligráfica + título + adorno floral --- */
+.titulo { text-align: center; margin-bottom: .35em; }
+.titulo::before {
+  content: attr(data-kicker); display: block;
+  font: 400 clamp(1.9rem, 6vw, 2.6rem)/1 "Great Vibes", "Cormorant Garamond", cursive;
+  color: var(--orn); margin-bottom: .05em;
+}
+.titulo::after {
+  content: ""; display: block; width: 190px; height: 22px; margin: .45em auto 0;
+  background: var(--orn);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 22'%3E%3Cpath d='M4 11h62M124 11h62' stroke='%23000' stroke-width='1'/%3E%3Cpath d='M95 17c-6-4-9-7-9-10a4 4 0 0 1 9-1a4 4 0 0 1 9 1c0 3-3 6-9 10z'/%3E%3Cpath d='M70 11c4-6 10-7 14-5c-4 1-8 4-14 5zM70 11c4 6 10 7 14 5c-4-1-8-4-14-5zM120 11c-4-6-10-7-14-5c4 1 8 4 14 5zM120 11c-4 6-10 7-14 5c4-1 8-4 14-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 22'%3E%3Cpath d='M4 11h62M124 11h62' stroke='%23000' stroke-width='1'/%3E%3Cpath d='M95 17c-6-4-9-7-9-10a4 4 0 0 1 9-1a4 4 0 0 1 9 1c0 3-3 6-9 10z'/%3E%3Cpath d='M70 11c4-6 10-7 14-5c-4 1-8 4-14 5zM70 11c4 6 10 7 14 5c-4-1-8-4-14-5zM120 11c-4-6-10-7-14-5c4 1 8 4 14 5zM120 11c-4 6-10 7-14 5c4-1 8-4 14-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.titulo.izq { text-align: left; }
+.titulo.izq::after { margin-left: 0; }
+.titulo + .lead, .titulo ~ .lead { text-align: center; margin-inline: auto; }
+.titulo.izq ~ .lead { text-align: left; margin-inline: 0; }
+@media (min-width: 900px) { .story .titulo, .venue .titulo, .qr-wrap .titulo { text-align: left; } .story .titulo::after, .venue .titulo::after, .qr-wrap .titulo::after { margin-left: 0; } }
+
+/* Textos en secciones oscuras */
+#rsvp .lead, #rsvp [data-auth-hint], #vestimenta p { color: rgb(244 241 232 / .85); }
+#rsvp .lead strong { color: #fff; }
+
+/* --- Tarjetas con marco doble (como una invitación impresa) --- */
+.marco, .venue-card, .gift, .qr-card, #rsvp .form, #rsvp .form-done, .mesas-grid .mesa, .faq {
+  background: var(--card); color: var(--ink); border-radius: 6px;
+  box-shadow: 0 14px 34px -24px rgb(30 40 32 / .6), inset 0 0 0 8px var(--card), inset 0 0 0 9px var(--frame);
+}
+.venue-card { padding: clamp(26px, 4vw, 40px); }
+#rsvp .form { padding: clamp(24px, 5vw, 44px); margin-top: 28px; }
+#rsvp .form-done { padding: clamp(24px, 5vw, 40px); }
+.gift { border: 0; padding: 34px 24px; }
+.qr-card { padding: 30px; }
+.qr-card, .qr-card .btn-outline { color: #26302a; }
+.faq { border-top: 0; padding: 6px clamp(18px, 4vw, 34px); }
+.faq details:last-child { border-bottom: 0; }
+.mesas-grid .mesa { border: 0; padding: 22px; }
+.mesas-grid .mesa-hit { box-shadow: 0 14px 34px -20px rgb(30 40 32 / .7), inset 0 0 0 8px var(--card), inset 0 0 0 10px var(--orn); }
+#rsvp .auth-bar { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .2); }
+#rsvp .auth-bar p { color: rgb(244 241 232 / .85); }
+#rsvp .auth-bar .btn-outline { color: var(--deep-ink); border-color: rgb(244 241 232 / .6); }
+
+/* Foto de los novios con marco fino desplazado */
+.story-photo { position: relative; }
+.story-photo::after {
+  content: ""; position: absolute; inset: 14px -14px -14px 14px; z-index: -1;
+  border: 1px solid var(--orn); border-radius: 200px 200px var(--radius) var(--radius);
+}
+.story { isolation: isolate; }
+
+/* Galería: leve marco blanco */
+.g { border: 5px solid var(--card); box-shadow: 0 10px 24px -18px rgb(30 40 32 / .7); }
+
+/* Ramas decorativas en esquinas de algunas secciones (las añade main.js) */
+.esquina { position: absolute; width: clamp(90px, 16vw, 170px); height: clamp(90px, 16vw, 170px); color: var(--sage); opacity: .5; pointer-events: none; z-index: 0; }
+.esquina.tl { top: 8px; left: 0; transform: scaleY(-1); }
+.esquina.br { bottom: 0; right: 0; transform: scaleX(-1); }
+#rsvp .esquina, #vestimenta .esquina { color: #b8c9a9; opacity: .35; }
+.band > .wrap { position: relative; z-index: 1; }
+
+/* Aparición escalonada de tarjetas */
+.reveal .gift, .reveal .parent, .reveal .g { transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal:not(.in) .gift, .reveal:not(.in) .parent, .reveal:not(.in) .g { opacity: 0; transform: translateY(14px); }
+.reveal.in .parent:nth-child(2), .reveal.in .g:nth-child(2), .reveal.in .gift:nth-child(2) { transition-delay: .08s; }
+.reveal.in .parent:nth-child(3), .reveal.in .g:nth-child(3) { transition-delay: .16s; }
+.reveal.in .parent:nth-child(4), .reveal.in .g:nth-child(4) { transition-delay: .24s; }
+.reveal.in .g:nth-child(5) { transition-delay: .32s; }
+.reveal.in .g:nth-child(6) { transition-delay: .4s; }
+
+/* --- Itinerario: sin cuadro, integrado en un solo tono --- */
+#horario.itinerario { background: #ece6db; color: #3f5a45; isolation: isolate; overflow: hidden; }
+#horario .poster { position: static; background: none; box-shadow: none; border-radius: 0; padding: 0; max-width: 760px; overflow: visible; isolation: auto; }
+#horario .rama { z-index: 0; }
+#horario .rama-a { top: 0; left: 0; }
+#horario .rama-b { bottom: 0; right: 0; }
+#horario .poster-head, #horario .itin, #horario .poster-date { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal:not(.in) .gift, .reveal:not(.in) .parent, .reveal:not(.in) .g { opacity: 1; transform: none; }
+}
+
 /* ==============================================================
    TABLET Y ESCRITORIO
    ============================================================== */
@@ -375,3 +492,6 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Pie un tono más oscuro que la sección de vestimenta */
+.footer { background: #1f2b22; }

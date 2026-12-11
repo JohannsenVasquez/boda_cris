@@ -412,6 +412,14 @@ const CONFIG = {
   addEventListener("hashchange", mostrarAdmin);
   mostrarAdmin();
 
+  /* ---------- Ramas decorativas en las esquinas de algunas secciones ---------- */
+  ["#historia", "#lugar", "#rsvp", "#fotos", "#faq", "#vestimenta"].forEach((sel, i) => {
+    const sec = $(sel);
+    if (!sec) return;
+    const lado = i % 2 ? "br" : "tl";
+    sec.insertAdjacentHTML("afterbegin", `<svg class="esquina ${lado}" aria-hidden="true"><use href="#rama"/></svg>`);
+  });
+
   /* ---------- Aparición suave de secciones al hacer scroll ---------- */
   if ("IntersectionObserver" in window) {
     const revealObs = new IntersectionObserver((entries) => {

@@ -83,7 +83,7 @@
           <img src="fotos/novios.jpg" alt="Foto de los novios" loading="lazy" width="1200" height="1500">
         </figure>
         <div class="story-text">
-          <h2>Nuestra historia</h2>
+          <h2 class="titulo izq" data-kicker="Con amor">Nuestra historia</h2>
           <!-- [TEXTO] Cuenta en 3-5 líneas cómo se conocieron -->
           <p>Nos conocimos hace [AÑOS] años en [LUGAR_DONDE_SE_CONOCIERON]. Lo que empezó como una conversación sin importancia se convirtió en viajes, domingos largos y una certeza: queríamos compartir la vida.</p>
           <p>Ahora queremos celebrarlo con las personas que nos han acompañado en el camino. Gracias por ser parte de nuestra historia.</p>
@@ -105,9 +105,9 @@
     </section>
 
     <!-- ================= 3. GALERÍA ================= -->
-    <section class="band band-soft" id="galeria">
+    <section class="band" id="galeria">
       <div class="wrap">
-        <h2>Galería</h2>
+        <h2 class="titulo" data-kicker="Recuerdos">Galería</h2>
         <p class="lead">Algunos momentos que nos trajeron hasta aquí.</p>
         <!-- La galería se genera desde CONFIG.galeria (main.js): añade o quita líneas allí
              y sube las fotos a la carpeta fotos/. Ver tamaños en fotos/LEEME.md -->
@@ -201,10 +201,10 @@
     </section>
 
     <!-- ================= 5. LUGAR Y CÓMO LLEGAR ================= -->
-    <section class="band band-soft" id="lugar">
+    <section class="band" id="lugar">
       <div class="wrap venue">
         <div class="venue-card">
-          <h2>Lugar y cómo llegar</h2>
+          <h2 class="titulo izq" data-kicker="Dónde">Lugar y cómo llegar</h2>
           <h3 data-cfg="lugarNombre">Villa Belén Bungalows</h3>
           <p data-cfg="direccion">Carretera Tambo - San Reátegui (a 10 min de Rioja), Centro Poblado El Porvenir, Rioja</p>
           <p class="small">Está a unos 10 minutos de Rioja por la carretera a San Reátegui. Si necesitas movilidad, escríbenos.</p>
@@ -227,9 +227,9 @@
     </section>
 
     <!-- ================= 6. CONFIRMACIÓN DE ASISTENCIA (RSVP) ================= -->
-    <section class="band band-soft" id="rsvp">
+    <section class="band" id="rsvp">
       <div class="wrap narrow">
-        <h2>Confirma tu asistencia</h2>
+        <h2 class="titulo" data-kicker="Te esperamos">Confirma tu asistencia</h2>
         <p class="lead">Por favor, responde antes del <strong data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</strong>.</p>
         <!--
           DÓNDE SE GUARDAN LAS RESPUESTAS
@@ -288,7 +288,7 @@
          Hasta entonces aquí solo se muestra un aviso. -->
     <section class="band" id="mesas">
       <div class="wrap">
-        <h2>Encuentra tu mesa</h2>
+        <h2 class="titulo" data-kicker="Tu lugar">Encuentra tu mesa</h2>
         <p class="lead" data-mesas-status>La distribución de mesas se publicará unos días antes de la boda.</p>
         <div data-mesas-public hidden>
           <label class="search">
@@ -304,7 +304,7 @@
     <!-- ================= 3.3 CANCIONES SUGERIDAS ================= -->
     <section class="band" id="canciones">
       <div class="wrap narrow">
-        <h2>¿Qué canción no puede faltar?</h2>
+        <h2 class="titulo" data-kicker="Música">¿Qué canción no puede faltar?</h2>
         <p class="lead">Ayúdanos con la lista de la fiesta. La que más se repita, suena seguro.</p>
         <!-- Igual que el RSVP: usa CONFIG.canciones.googleFormAction o deja el modo "mailto". -->
         <form class="form form-inline" id="song-form">
@@ -321,7 +321,7 @@
     </section>
 
     <!-- ================= 3.1 ÁLBUM COLABORATIVO CON QR ================= -->
-    <section class="band band-soft" id="fotos">
+    <section class="band" id="fotos">
       <!--
         CÓMO CREAR EL ÁLBUM COMPARTIDO (GitHub Pages no puede recibir archivos; usamos Google Fotos)
         Guía completa y comparación con Dropbox: README.md, sección "Álbum de fotos".
@@ -337,7 +337,7 @@
       -->
       <div class="wrap qr-wrap">
         <div>
-          <h2>Comparte tus fotos</h2>
+          <h2 class="titulo izq" data-kicker="Recuerdos compartidos">Comparte tus fotos</h2>
           <p class="lead">Escanea el QR y sube las fotos que hagas durante la boda. Queremos ver la fiesta con tus ojos.</p>
           <p class="small" data-album-wait hidden>El código QR aparecerá aquí el día de la boda.</p>
           <ol class="steps">
@@ -358,7 +358,7 @@
     <!-- ================= 8. MESA DE REGALOS ================= -->
     <section class="band" id="regalos">
       <div class="wrap narrow center">
-        <h2>Mesa de regalos</h2>
+        <h2 class="titulo" data-kicker="Con cariño">Mesa de regalos</h2>
         <!-- [REGALOS] Ajusta el texto, la tienda y los datos bancarios -->
         <p>Su presencia es nuestro mejor regalo. Si además quieren tener un detalle con nosotros, hemos preparado una pequeña lista de deseos y una aportación para nuestra luna de miel.</p>
         <div class="gift-grid">
@@ -377,9 +377,9 @@
     </section>
 
     <!-- ================= 9. PREGUNTAS FRECUENTES ================= -->
-    <section class="band band-soft" id="faq">
+    <section class="band" id="faq">
       <div class="wrap narrow">
-        <h2>Preguntas frecuentes</h2>
+        <h2 class="titulo" data-kicker="Dudas">Preguntas frecuentes</h2>
         <!-- Acordeón accesible con <details>; main.js hace que solo uno quede abierto -->
         <div class="faq">
           <details><summary>¿Cómo llego a Villa Belén?</summary><p>Está en la carretera Tambo - San Reátegui, Centro Poblado El Porvenir, a unos 10 minutos de Rioja. Toca «Abrir en Google Maps» en la sección Lugar para ver la ruta.</p></details>
@@ -392,9 +392,9 @@
     </section>
 
     <!-- ================= 7. CÓDIGO DE VESTIMENTA ================= -->
-    <section class="band band-soft" id="vestimenta">
+    <section class="band" id="vestimenta">
       <div class="wrap narrow center">
-        <h2>Código de vestimenta</h2>
+        <h2 class="titulo" data-kicker="Etiqueta">Código de vestimenta</h2>
         <p class="dress-code">Formal de jardín</p>
         <!-- [DRESS CODE] Ajusta el texto y la paleta sugerida -->
         <p>Ellos con traje (corbata opcional); ellas con vestido largo o midi. En febrero Rioja es cálido y puede llover: elige telas frescas, tacón ancho y lleva un paraguas por si acaso. Te sugerimos tonos suaves y reservar el blanco para la novia.</p>
