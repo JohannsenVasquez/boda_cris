@@ -12,14 +12,14 @@
        3. Revisa los textos marcados con [CORCHETES] en este archivo.
        ============================================================ -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cris &amp; Angui · Nuestra boda</title>
-  <meta name="claude:search" content="Página web de una boda en una sola página: portada con cuenta regresiva, historia de los novios, galería, horario del día, mapa del lugar, formulario de confirmación de asistencia, buscador de mesas, panel privado para los novios, código de vestimenta, regalos, preguntas frecuentes y un código QR para compartir fotos. Diseño sobrio en verde salvia y blanco cálido, como una invitación impresa.">
+  <title>Cris &amp; Angie · Nuestra boda</title>
+  <meta name="claude:search" content="Página web de una boda en una sola página: portada con cuenta regresiva, historia de los novios, galería, horario del día, mapa del lugar, formulario de confirmación de asistencia, buscador de mesas, panel privado para los novios, lista pública de confirmados, dedicatorias, hoteles cercanos, código de vestimenta, preguntas frecuentes y un código QR para compartir fotos. Diseño sobrio en verde salvia y blanco cálido, como una invitación impresa.">
 
   <!-- SEO y redes sociales: cambia textos y la URL final de tu sitio -->
-  <meta name="description" content="Cris y Angui se casan el 22 de febrero de 2027 en Rioja. Toda la información de nuestra boda: horario, lugar, confirmación de asistencia y más.">
+  <meta name="description" content="Cris y Angie se casan el 22 de febrero de 2027 en Rioja. Toda la información de nuestra boda: horario, lugar, confirmación de asistencia y más.">
   <meta name="theme-color" content="#2f4034">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Cris &amp; Angui · Nuestra boda">
+  <meta property="og:title" content="Cris &amp; Angie · Nuestra boda">
   <meta property="og:description" content="Acompáñanos en nuestro gran día. Confirma tu asistencia aquí.">
   <!-- og:image debe ser una URL absoluta (la imagen que se ve al compartir el enlace por WhatsApp) -->
   <meta property="og:image" content="https://johannsenvasquez.github.io/boda_cris/fotos/compartir.jpg">
@@ -36,20 +36,38 @@
 </head>
 <body>
 
+  <!-- Iconos a línea reutilizables (<use href="#i-...">): personas, familia, cama, ubicación... -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-persona" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.6 7.5-6.6s7.5 2.6 7.5 6.6"/></g></symbol>
+      <symbol id="i-familia" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6.5" r="2.6"/><circle cx="16.5" cy="6.5" r="2.6"/><circle cx="12" cy="12.6" r="2"/><path d="M2.5 19.5c0-4 2.2-6.4 5-6.4 1 0 1.9.3 2.6.8M21.5 19.5c0-4-2.2-6.4-5-6.4-1 0-1.9.3-2.6.8M8.6 20.5c0-2.6 1.5-4.2 3.4-4.2s3.4 1.6 3.4 4.2"/></g></symbol>
+      <symbol id="i-hombre" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.5" r="3.4"/><path d="M5.5 21v-3.6c0-3.3 2.8-5.6 6.5-5.6s6.5 2.3 6.5 5.6V21"/><path d="M12 12.2l-1.2 2.6 1.2 3.4 1.2-3.4z"/></g></symbol>
+      <symbol id="i-mujer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 9.4c-.3-3.6 1.3-6.1 3.6-6.1s3.9 2.5 3.6 6.1"/><circle cx="12" cy="7" r="3.1"/><path d="M12 11.5c-2.6 0-4.3 1.6-4.8 4.2L6 21h12l-1.2-5.3c-.5-2.6-2.2-4.2-4.8-4.2z"/></g></symbol>
+      <symbol id="i-pareja" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.5" r="2.8"/><circle cx="16" cy="8.5" r="2.8"/><path d="M2.5 20.5c0-3.6 2.4-6 5.5-6s5.5 2.4 5.5 6M10.5 20.5c0-3.6 2.4-6 5.5-6s5.5 2.4 5.5 6"/><path d="M12 4.4c-.6-1-2.1-.6-1.8.5l1.8 1.6 1.8-1.6c.3-1.1-1.2-1.5-1.8-.5z"/></g></symbol>
+      <symbol id="i-nino" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="9.5" r="3"/><path d="M6 21v-1.6c0-2.9 2.2-4.8 5-4.8s5 1.9 5 4.8V21"/><path d="M19 3.2c-1.5 0-2.5 1.2-2.5 2.6S17.5 8.6 19 8.6s2.5-1.4 2.5-2.8S20.5 3.2 19 3.2zM19 8.6c0 2.2-1 3.4-2.6 4"/></g></symbol>
+      <symbol id="i-corazon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 20.5C5.5 15.6 2.8 12.4 2.8 8.9a4.6 4.6 0 0 1 9.2-1.4 4.6 4.6 0 0 1 9.2 1.4c0 3.5-2.7 6.7-9.2 11.6z"/></symbol>
+      <symbol id="i-cama" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19V6M2.5 15h19v4M21.5 15v-2.5c0-2-1.4-3.2-3.4-3.2H11V15"/><circle cx="6.6" cy="11.3" r="2"/></g></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21.5s-6.8-6.3-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.3-6.8 11.6-6.8 11.6z"/><circle cx="12" cy="9.8" r="2.4"/></g></symbol>
+      <symbol id="i-enlace" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></g></symbol>
+    </defs>
+  </svg>
+
   <!-- ================= NAVEGACIÓN ================= -->
   <header class="nav" id="top">
     <a class="nav-logo" href="#inicio"><span data-cfg="inicialNovio">C</span> &amp; <span data-cfg="inicialNovia">A</span></a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
     <nav id="menu" aria-label="Secciones">
       <a href="#historia">Nosotros</a>
-      <a href="#galeria">Galería</a>
       <a href="#horario">El día</a>
       <a href="#lugar">Lugar</a>
+      <a href="#hospedaje">Hoteles</a>
       <a href="#rsvp">Confirmar</a>
-      <a href="#mesas">Mesas</a>
+      <a href="#confirmados">Confirmados</a>
+      <a href="#dedicatorias">Mensajes</a>
       <a href="#fotos">Fotos</a>
-      <a href="#regalos">Regalos</a>
       <a href="#faq">Preguntas</a>
+      <!-- Solo aparece cuando entra un administrador (lo muestra datos.js) -->
+      <a href="#admin" class="nav-admin" data-nav-admin hidden>Panel de Novios</a>
     </nav>
   </header>
 
@@ -62,7 +80,7 @@
         <h1 class="hero-names">
           <span data-cfg="novio">Cris</span>
           <span class="amp">&amp;</span>
-          <span data-cfg="novia">Angui</span>
+          <span data-cfg="novia">Angie</span>
         </h1>
         <p class="hero-date"><span data-cfg="fechaLarga">Lunes, 22 de febrero de 2027</span> · <span data-cfg="ciudad">Rioja, San Martín</span></p>
         <!-- Cuenta regresiva: los números los rellena main.js -->
@@ -88,7 +106,7 @@
           <!-- [TEXTO] Cuenta en 3-5 líneas cómo se conocieron -->
           <p>Nos conocimos hace [AÑOS] años en [LUGAR_DONDE_SE_CONOCIERON]. Lo que empezó como una conversación sin importancia se convirtió en viajes, domingos largos y una certeza: queríamos compartir la vida.</p>
           <p>Ahora queremos celebrarlo con las personas que nos han acompañado en el camino. Gracias por ser parte de nuestra historia.</p>
-          <p class="sign"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angui</span></p>
+          <p class="sign"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angie</span></p>
           <p class="small full-names"><span data-cfg="novioCompleto">Cristopher Ynga Julon</span> y <span data-cfg="noviaCompleto">Anguely Yanile Ramos Carranza</span></p>
         </div>
       </div>
@@ -182,7 +200,7 @@
         <svg class="rama rama-b" aria-hidden="true"><use href="#rama"/></svg>
 
         <header class="poster-head">
-          <p class="script"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angui</span></p>
+          <p class="script"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angie</span></p>
           <h2>Itinerario</h2>
           <p class="poster-sub">Así será nuestro día. Te recomendamos llegar con tiempo.</p>
           <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 C5 15 2 11.5 2 8 a5 5 0 0 1 10 -1 a5 5 0 0 1 10 1 c0 3.5 -3 7 -10 13z"/></svg>
@@ -208,7 +226,7 @@
           <h2 class="titulo izq" data-kicker="Dónde">Lugar y cómo llegar</h2>
           <h3 data-cfg="lugarNombre">Villa Belén Bungalows</h3>
           <p data-cfg="direccion">Carretera Tambo - San Reátegui (a 10 min de Rioja), Centro Poblado El Porvenir, Rioja</p>
-          <p class="small">Está a unos 10 minutos de Rioja por la carretera a San Reátegui. Si necesitas movilidad, escríbenos.</p>
+          <p class="small">Está a unos 10 minutos de Rioja por la carretera a San Reátegui. Puedes llegar en tu movilidad o tomar una carrera en mototaxi o auto. Si tienes alguna dificultad para llegar, avísanos y te ayudamos.</p>
           <a class="btn" data-maps-link href="#" target="_blank" rel="noopener">Abrir en Google Maps</a>
         </div>
         <div class="map">
@@ -224,6 +242,18 @@
             title="Mapa del lugar de la boda" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
           <a class="map-fallback" data-maps-link href="#" target="_blank" rel="noopener">¿No ves el mapa? Ábrelo en Google Maps</a>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= 5.1 ¿DÓNDE ALOJARSE? =================
+         Las tarjetas se crean desde CONFIG.hoteles (main.js): nombre, dirección, ciudad y texto.
+         Para añadir o quitar un hotel, edita esa lista. -->
+    <section class="band" id="hospedaje">
+      <div class="wrap">
+        <h2 class="titulo" data-kicker="Descansa cerca">¿Dónde alojarse?</h2>
+        <p class="lead">Si vienes de lejos, estos hoteles y hospedajes están en Rioja y Nueva Cajamarca, cerca de Villa Belén. Te recomendamos reservar con tiempo.</p>
+        <div class="hoteles" data-hoteles></div>
+        <p class="small center hoteles-nota">¿Necesitas ayuda para reservar o para llegar? Escríbenos y te ayudamos.</p>
       </div>
     </section>
 
@@ -246,8 +276,16 @@
           <button class="btn btn-outline btn-small" type="button" data-logout>Salir</button>
         </div>
         <p class="small" data-auth-hint hidden>Para guardar tu respuesta te pediremos entrar con tu cuenta de Google (Gmail). Así confirmamos que el correo es tuyo y puedes cambiar tu respuesta cuando quieras.</p>
+        <!-- Aviso de invitación: aparece cuando se abre la web con un enlace ?inv=CÓDIGO
+             (los enlaces los crean los novios en el Panel de Novios → Invitaciones). -->
+        <div class="inv-banner" data-inv-banner hidden>
+          <svg class="inv-ic" aria-hidden="true"><use href="#i-persona" data-inv-icono/></svg>
+          <p><span class="inv-tipo" data-inv-tipo>Invitación individual</span>
+             <strong data-inv-nombre></strong>
+             <span class="small" data-inv-detalle></span></p>
+        </div>
         <form class="form" id="rsvp-form" novalidate>
-          <label>Nombre y apellidos
+          <label><span data-nombre-label>Nombre y apellidos</span>
             <input name="nombre" autocomplete="name" required>
           </label>
           <fieldset>
@@ -255,19 +293,29 @@
             <label class="choice"><input type="radio" name="asistencia" value="Sí" required> Sí, ¡allí estaré!</label>
             <label class="choice"><input type="radio" name="asistencia" value="No"> No podré asistir</label>
           </fieldset>
-          <div class="if-yes">
-            <label>Número de acompañantes (máximo 2)
-              <select name="acompanantes">
-                <option>0</option><option>1</option><option>2</option>
-              </select>
+          <!-- Solo para invitaciones familiares: nombres de quienes vienen con el representante -->
+          <div class="if-yes" data-familia-campos hidden>
+            <label>Nombres de tu familia que vendrán contigo (uno por línea, sin contarte a ti)
+              <textarea name="nombresAcompanantes" rows="3" placeholder="Ej.:&#10;María Pérez&#10;Luis Pérez"></textarea>
             </label>
-            <label data-companions-names>Nombres de tus acompañantes (uno por línea)
-              <textarea name="nombresAcompanantes" rows="2" placeholder="Ej.: María Pérez"></textarea>
-            </label>
+            <p class="small" data-familia-max></p>
           </div>
-          <label>Mensaje para los novios (opcional)
-            <textarea name="mensaje" rows="3"></textarea>
+          <label>Mensaje o dedicatoria para los novios (opcional)
+            <textarea name="mensaje" rows="3" placeholder="Escríbenos unas palabras…"></textarea>
           </label>
+          <!-- Se muestra cuando hay mensaje: icono con el que se firmará en "Dedicatorias" -->
+          <div class="firma" data-firma hidden>
+            <fieldset class="iconos">
+              <legend>¿Con qué icono firmamos tu mensaje?</legend>
+              <label title="Corazón"><input type="radio" name="icono" value="corazon" checked><svg aria-hidden="true"><use href="#i-corazon"/></svg><span>Corazón</span></label>
+              <label title="Hombre"><input type="radio" name="icono" value="hombre"><svg aria-hidden="true"><use href="#i-hombre"/></svg><span>Hombre</span></label>
+              <label title="Mujer"><input type="radio" name="icono" value="mujer"><svg aria-hidden="true"><use href="#i-mujer"/></svg><span>Mujer</span></label>
+              <label title="Pareja"><input type="radio" name="icono" value="pareja"><svg aria-hidden="true"><use href="#i-pareja"/></svg><span>Pareja</span></label>
+              <label title="Familia"><input type="radio" name="icono" value="familia"><svg aria-hidden="true"><use href="#i-familia"/></svg><span>Familia</span></label>
+              <label title="Niño o niña"><input type="radio" name="icono" value="nino"><svg aria-hidden="true"><use href="#i-nino"/></svg><span>Niño/a</span></label>
+            </fieldset>
+            <label class="check"><input type="checkbox" name="publicarMensaje" value="si" checked> Mostrar mi mensaje en «Dedicatorias» (sin mi nombre)</label>
+          </div>
           <p class="form-error" role="alert" hidden></p>
           <button class="btn" type="submit" data-rsvp-submit>Enviar confirmación</button>
         </form>
@@ -292,6 +340,42 @@
             <a class="link-fino" href="#inicio">Volver al inicio</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= 6.1 LISTA DE CONFIRMADOS (pública) =================
+         Se llena sola desde Firestore (colección "lista"). Los invitados ven los nombres;
+         el TOTAL de personas solo lo ven los novios en el Panel de Novios. -->
+    <section class="band" id="confirmados">
+      <div class="wrap">
+        <h2 class="titulo" data-kicker="Nos acompañan">Lista de confirmados</h2>
+        <p class="lead">Gracias a todos los que ya confirmaron. Busca tu nombre para comprobar que tu respuesta llegó.</p>
+        <div class="lista-leyenda" aria-hidden="true">
+          <span class="ind"><svg><use href="#i-persona"/></svg> Individual</span>
+          <span class="fam"><svg><use href="#i-familia"/></svg> Familia</span>
+        </div>
+        <label class="search">
+          <span>Busca tu nombre</span>
+          <input type="search" data-lista-buscar placeholder="Ej.: Martha" autocomplete="off">
+        </label>
+        <p class="small center" data-lista-estado aria-live="polite">Cargando la lista…</p>
+        <ul class="lista-conf" data-lista></ul>
+        <div class="lista-falta">
+          <p>¿No te encuentras en la lista?</p>
+          <a class="btn" href="#rsvp">Confirmar mi asistencia</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6.2 DEDICATORIAS (mensajes sin nombre) =================
+         Mensajes que los invitados dejan al confirmar (si marcan "Mostrar mi mensaje").
+         Solo se ve el icono que eligieron; el nombre solo lo ven los novios. -->
+    <section class="band" id="dedicatorias">
+      <div class="wrap">
+        <h2 class="titulo" data-kicker="Con cariño">Mensajes para los novios</h2>
+        <p class="lead">Palabras que nos dejaron al confirmar. Puedes dejar la tuya en el formulario de confirmación.</p>
+        <div class="dedicatorias" data-dedicatorias></div>
+        <p class="small center" data-ded-estado>Todavía no hay mensajes. ¡Sé el primero en dejarnos unas palabras!</p>
       </div>
     </section>
 
@@ -335,58 +419,40 @@
     <!-- ================= 3.1 ÁLBUM COLABORATIVO CON QR ================= -->
     <section class="band" id="fotos">
       <!--
-        CÓMO CREAR EL ÁLBUM COMPARTIDO (GitHub Pages no puede recibir archivos; usamos Google Fotos)
-        Guía completa y comparación con Dropbox: README.md, sección "Álbum de fotos".
-
-        Google Fotos (recomendado: cada invitado puede borrar o volver a subir SUS fotos)
-          1. photos.google.com → "Nuevo álbum" → nombre "Boda Cris & Angui".
-          2. "Compartir" → activa "Colaborar" y "Compartir enlace".
-          3. Copia el enlace (https://photos.app.goo.gl/...) en CONFIG.albumUrl (main.js).
-
-        CONFIG.albumDesde controla desde cuándo se ve el QR en la web (por defecto, el día de la boda),
-        para que nadie entre al álbum antes. El QR se genera en el navegador (assets/js/qrcode.js, MIT).
-        Es estático: el enlace va dentro del dibujo y no caduca.
+        ÁLBUM COMPARTIDO (Dropbox)
+        1. En dropbox.com crea una carpeta "Boda Cris & Angie".
+        2. Usa "Solicitar archivos" (File request) sobre esa carpeta: los invitados suben
+           fotos SIN necesidad de tener cuenta de Dropbox. Copia el enlace que te da.
+        3. Pega el enlace en CONFIG.albumUrl (assets/js/main.js). El QR y el enlace de texto
+           se actualizan solos.
+        CONFIG.albumDesde controla desde cuándo se ve el QR en la web ("" = siempre).
+        El QR se genera en el navegador (assets/js/qrcode.js, MIT) y no caduca.
       -->
       <div class="wrap qr-wrap">
         <div>
           <h2 class="titulo izq" data-kicker="Recuerdos compartidos">Comparte tus fotos</h2>
-          <p class="lead">Escanea el QR y sube las fotos que hagas durante la boda. Queremos ver la fiesta con tus ojos.</p>
+          <p class="lead">Escanea el QR y sube las fotos y videos que hagas durante la boda. Queremos ver la fiesta con tus ojos.</p>
           <p class="small" data-album-wait hidden>El código QR aparecerá aquí el día de la boda.</p>
           <ol class="steps">
             <li>Abre la cámara de tu celular y apunta al código.</li>
             <li>Toca el enlace que aparece.</li>
-            <li>Entra con tu cuenta de Google y sube tus fotos y videos. Si te equivocas, puedes borrar las que subiste.</li>
+            <li>Elige tus fotos y videos y pulsa subir. Puedes subir todas las que quieras.</li>
           </ol>
-          <p data-album-only><a class="link" data-album-link href="#" target="_blank" rel="noopener">Si el QR no funciona, pulsa aquí</a></p>
         </div>
         <figure class="qr-card" data-album-only>
           <canvas id="qr" width="240" height="240" role="img" aria-label="Código QR del álbum de fotos"></canvas>
           <figcaption>Álbum de la boda</figcaption>
+          <!-- Enlace directo: para quien no puede escanear (o ya está en el celular) -->
+          <a class="qr-link" data-album-link href="#" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-enlace"/></svg>
+            Si no puedes escanear el QR, haz clic aquí para subir tus fotos
+          </a>
+          <p class="small" data-album-pendiente hidden>El enlace del álbum estará listo muy pronto.</p>
           <button class="btn btn-outline btn-small" data-qr-download>Descargar QR</button>
         </figure>
       </div>
     </section>
 
-    <!-- ================= 8. MESA DE REGALOS ================= -->
-    <section class="band" id="regalos">
-      <div class="wrap narrow center">
-        <h2 class="titulo" data-kicker="Con cariño">Mesa de regalos</h2>
-        <!-- [REGALOS] Ajusta el texto, la tienda y los datos bancarios -->
-        <p>Su presencia es nuestro mejor regalo. Si además quieren tener un detalle con nosotros, hemos preparado una pequeña lista de deseos y una aportación para nuestra luna de miel.</p>
-        <div class="gift-grid">
-          <article class="gift">
-            <h3>Lista de deseos</h3>
-            <p>En [NOMBRE_TIENDA], código de lista [CÓDIGO].</p>
-            <a class="btn btn-outline" data-gift-link href="#" target="_blank" rel="noopener">Ver la lista</a>
-          </article>
-          <article class="gift">
-            <h3>Luna de miel</h3>
-            <p>Cuenta [BANCO]<br><span class="nowrap">[NÚMERO DE CUENTA / CCI]</span></p>
-            <button class="btn btn-outline" data-copy-text="[NÚMERO DE CUENTA / CCI]">Copiar número</button>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- ================= 9. PREGUNTAS FRECUENTES ================= -->
     <section class="band" id="faq">
@@ -394,12 +460,18 @@
         <h2 class="titulo" data-kicker="Dudas">Preguntas frecuentes</h2>
         <!-- Acordeón accesible con <details>; main.js hace que solo uno quede abierto -->
         <div class="faq">
-          <details><summary>¿Cómo llego a Villa Belén?</summary><p>Está en la carretera Tambo - San Reátegui, Centro Poblado El Porvenir, a unos 10 minutos de Rioja. Toca «Abrir en Google Maps» en la sección Lugar para ver la ruta.</p></details>
-          <details><summary>¿Pueden venir niños?</summary><p>[CONFIRMAR] Escribe aquí si la celebración es solo para adultos o si los niños son bienvenidos.</p></details>
-          <details><summary>¿Habrá movilidad desde Rioja?</summary><p>[CONFIRMAR] Escríbenos si la necesitas y te contamos los detalles.</p></details>
-          <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el <span data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</span>. Si cambian tus planes después, escríbenos.</p></details>
-          <details><summary>¿Hay alojamiento cerca?</summary><p>[CONFIRMAR] Escribe aquí dónde pueden hospedarse los invitados (en Villa Belén o en Rioja) y cómo reservar.</p></details>
+          <details><summary>¿Cómo llego a Villa Belén?</summary><p>Está en la carretera Tambo - San Reátegui, Centro Poblado El Porvenir, a unos 10 minutos de Rioja. Toca «Abrir en Google Maps» en la sección Lugar para ver la ruta desde donde estés.</p></details>
+          <details><summary>¿Cómo puedo movilizarme?</summary><p>Puedes ir en tu movilidad de uso personal o privado, o tomar una carrera en mototaxi, auto, etc. desde Rioja o Nueva Cajamarca. Si vas a tomar una carrera de regreso por la noche, te recomendamos coordinarla con anticipación.</p><p>El hecho es que queremos contar con tu presencia: si tienes alguna dificultad para movilizarte, avísanos y te ayudamos.</p></details>
+          <details><summary>¿A qué hora debo llegar?</summary><p>La bienvenida es a las <span data-cfg="horaCeremonia">3:00 p. m.</span> y el cortejo empieza a las 4:00 p. m. Te sugerimos llegar con tiempo para acomodarte, saludar y no perderte la entrada.</p></details>
+          <details><summary>¿Puedo llevar acompañantes?</summary><p>Tu invitación te lo indica: si te llegó un enlace familiar, al confirmar podrás escribir los nombres de quienes vienen contigo. Si es individual, la invitación es solo para ti. Si tienes alguna duda, escríbenos con confianza.</p></details>
+          <details><summary>¿Hasta cuándo puedo confirmar?</summary><p>Hasta el <span data-cfg="fechaLimiteRsvp">[FECHA_LÍMITE]</span>. Nos ayuda mucho para organizar las mesas y la comida. Si cambian tus planes después, escríbenos.</p></details>
+          <details><summary>¿Cómo sé si mi confirmación llegó?</summary><p>Al enviar el formulario verás una tarjeta de agradecimiento y tu nombre aparecerá en la «Lista de confirmados». Puedes cambiar tu respuesta cuando quieras con «Cambiar mi respuesta».</p></details>
+          <details><summary>¿Dónde puedo hospedarme?</summary><p>En la sección «¿Dónde alojarse?» tienes hoteles y hospedajes en Rioja y Nueva Cajamarca, con su ubicación en Google Maps. Te recomendamos reservar con anticipación.</p></details>
+          <details><summary>¿Qué me pongo?</summary><p>El código es formal de jardín. En febrero hace calor en Rioja y puede llover: elige telas frescas, zapatos cómodos para el césped y lleva un paraguas por si acaso. Más detalles al final de la página.</p></details>
+          <details><summary>¿Puedo tomar fotos y videos?</summary><p>¡Claro! Nos encantará verlas. Súbelas al álbum compartido con el código QR de la sección «Comparte tus fotos».</p></details>
+          <details><summary>¿Cómo sabré en qué mesa me siento?</summary><p>Unos días antes de la boda publicaremos las mesas en la sección «Encuentra tu mesa». Solo tendrás que escribir tu nombre.</p></details>
         </div>
+        <p class="faq-cierre">Lo más importante para nosotros es compartir este día contigo. Si algo te preocupa o te impide venir, cuéntanos: seguro encontramos la forma.</p>
       </div>
     </section>
 
@@ -427,7 +499,7 @@
     <section class="band admin" id="admin" hidden>
       <div class="wrap">
         <div class="admin-head">
-          <h2>Panel de los novios</h2>
+          <h2>Panel de Novios</h2>
           <div class="auth-bar" data-admin-bar hidden>
             <p data-admin-who></p>
             <button class="btn btn-outline btn-small" type="button" data-logout>Salir</button>
@@ -441,6 +513,8 @@
         <div data-admin-panel hidden>
           <div class="tabs" role="tablist">
             <button role="tab" aria-selected="true" data-tab="confirmados">Confirmados</button>
+            <button role="tab" aria-selected="false" data-tab="invitaciones">Invitaciones</button>
+            <button role="tab" aria-selected="false" data-tab="mensajes">Mensajes</button>
             <button role="tab" aria-selected="false" data-tab="mesas">Mesas</button>
             <button role="tab" aria-selected="false" data-tab="canciones">Canciones</button>
             <button role="tab" aria-selected="false" data-tab="pendientes">Pendientes</button>
@@ -451,17 +525,27 @@
             <div class="stats" data-stats></div>
             <div class="btn-row start">
               <button class="btn btn-small" type="button" data-csv>Descargar Excel (CSV)</button>
-              <button class="btn btn-outline btn-small" type="button" data-manual-toggle>Añadir invitado a mano</button>
+              <button class="btn btn-outline btn-small" type="button" data-manual-toggle>Agregar invitado manualmente</button>
+              <button class="btn btn-outline btn-small" type="button" data-sync-lista title="Vuelve a publicar en la lista pública a todos los que asisten">Actualizar lista pública</button>
             </div>
+            <!-- Alta o edición manual (para quien confirmó por WhatsApp o llamada) -->
             <form class="form manual" data-manual-form hidden>
-              <h3 data-manual-title>Añadir invitado</h3>
-              <p class="small" data-manual-note>Para quien no tiene cuenta de Google y te confirmó por WhatsApp o llamada.</p>
-              <label>Nombre y apellidos <input name="nombre" required></label>
-              <label>Asistencia
-                <select name="asistencia"><option>Sí</option><option>No</option></select>
-              </label>
-              <label>Acompañantes <select name="acompanantes"><option>0</option><option>1</option><option>2</option></select></label>
-              <label>Nombres de acompañantes (uno por línea) <textarea name="nombresAcompanantes" rows="2"></textarea></label>
+              <h3 data-manual-title>Agregar invitado</h3>
+              <p class="small" data-manual-note>Para quien te confirmó por WhatsApp o llamada. Aparecerá en la lista pública si asiste.</p>
+              <label>Nombre y apellidos (o representante de la familia) <input name="nombre" required></label>
+              <div class="fila-2">
+                <label>Tipo
+                  <select name="tipo"><option value="individual">Individual</option><option value="familia">Familia</option></select>
+                </label>
+                <label>Asistencia
+                  <select name="asistencia"><option>Sí</option><option>No</option></select>
+                </label>
+              </div>
+              <div data-manual-familia hidden>
+                <label>Personas en total (contando al representante) <input name="personas" type="number" min="1" max="30" value="2"></label>
+                <label>Nombres de los integrantes (opcional, uno por línea, sin el representante) <textarea name="nombresAcompanantes" rows="3"></textarea></label>
+              </div>
+              <label>Mensaje (opcional) <textarea name="mensaje" rows="2"></textarea></label>
               <div class="btn-row start">
                 <button class="btn" type="submit">Guardar</button>
                 <button class="btn btn-outline" type="button" data-manual-cancel>Cancelar</button>
@@ -469,10 +553,33 @@
             </form>
             <div class="scroll">
               <table class="guests stack">
-                <thead><tr><th>Nombre</th><th>Asiste</th><th>Acomp.</th><th>Acompañantes</th><th>Mensaje</th><th>Correo</th><th>Fecha</th><th>Acciones</th></tr></thead>
+                <thead><tr><th>Nombre</th><th>Tipo</th><th>Asiste</th><th>Personas</th><th>Integrantes</th><th>Mensaje</th><th>Correo</th><th>Fecha</th><th>Acciones</th></tr></thead>
                 <tbody data-guests></tbody>
               </table>
             </div>
+          </div>
+
+          <!-- Invitaciones: un enlace por invitado o familia -->
+          <div class="tab-panel" data-panel="invitaciones" hidden>
+            <p class="small">Crea un enlace para cada invitado o familia y envíalo por WhatsApp. Con un enlace <strong>familiar</strong>, quien confirma escribe los nombres de su familia (hasta el número de personas que indiques). Con uno <strong>individual</strong>, confirma solo esa persona. Quien entra sin enlace confirma como invitado individual.</p>
+            <form class="form inv-form" data-inv-form>
+              <label>Nombre en la invitación <input name="nombre" required maxlength="80" placeholder="Ej.: Familia Ynga Julon"></label>
+              <div class="fila-2">
+                <label>Tipo
+                  <select name="tipo"><option value="familia">Familiar</option><option value="individual">Individual</option></select>
+                </label>
+                <label data-inv-miembros>Personas en total <input name="miembros" type="number" min="2" max="30" value="4"></label>
+              </div>
+              <button class="btn" type="submit">Crear enlace</button>
+            </form>
+            <p class="small" data-inv-resumen></p>
+            <ul class="inv-list" data-inv-list></ul>
+          </div>
+
+          <!-- Mensajes completos (con nombre) y control de lo que se publica -->
+          <div class="tab-panel" data-panel="mensajes" hidden>
+            <p class="small">Aquí ven todos los mensajes con el nombre de quien los escribió. En la web pública solo se muestran los marcados como «Publicado», sin nombre.</p>
+            <ul class="admin-msgs" data-admin-msgs></ul>
           </div>
 
           <!-- Mesas -->
@@ -509,7 +616,7 @@
 
   <!-- ================= 10. FOOTER ================= -->
   <footer class="footer">
-    <p class="footer-names"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angui</span></p>
+    <p class="footer-names"><span data-cfg="novio">Cris</span> &amp; <span data-cfg="novia">Angie</span></p>
     <p class="muted-light small-light"><span data-cfg="novioCompleto">Cristopher Ynga Julon</span> · <span data-cfg="noviaCompleto">Anguely Yanile Ramos Carranza</span></p>
     <p><span data-cfg="fechaLarga">Lunes, 22 de febrero de 2027</span></p>
     <p class="muted-light">Gracias por acompañarnos en el día más importante de nuestras vidas.</p>

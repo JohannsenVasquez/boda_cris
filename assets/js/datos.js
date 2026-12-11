@@ -2,8 +2,10 @@
    DATOS DE LA BODA CON FIREBASE (módulo ES)
    --------------------------------------------------------------
    · Confirmación de asistencia guardada en Firestore (el invitado entra con Google).
+     Invitación individual o familiar según el enlace (?inv=CÓDIGO) que crean los novios.
+   · Lista pública de confirmados y dedicatorias (mensajes sin nombre).
    · "Encuentra tu mesa" para los invitados.
-   · Panel privado #admin: confirmados, mesas, canciones y pendientes.
+   · Panel de Novios (#admin): totales, invitaciones, mensajes, mesas, canciones y pendientes.
    Solo se activa si CONFIG.firebase.apiKey tiene valor (ver firebase/COMO-CONFIGURAR.md).
    La seguridad real está en firebase/firestore.rules.
    ============================================================== */
@@ -24,6 +26,8 @@ const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const lineas = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
 const admins = CONFIG.admins.map((x) => x.toLowerCase());
 const esAdmin = (u) => Boolean(u && u.email && admins.includes(u.email.toLowerCase()));
+// Iconos permitidos para firmar las dedicatorias (los mismos que en firestore.rules)
+const ICONOS = ["corazon", "hombre", "mujer", "pareja", "familia", "nino"];
 const fechaCorta = (ts) => (ts && ts.toDate ? ts.toDate().toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" }) : "");
 
 /* Botón que pide un segundo clic para borrar (evita borrados por error) */
@@ -75,6 +79,8 @@ async function iniciar() {
     F.connectFirestoreEmulator(db, "localhost", 8080);
   }
   window.bodaDatosListo = true;
+  // Datos compartidos entre la parte pública y el Panel de Novios
+  const estado = { esAdmin: false, confirmaciones: [], invitaciones: [], lista: [], dedicatorias: [], mesas: [], canciones: [], pendientes: [], publicadas: false };
   const proveedor = new A.GoogleAuthProvider();
   proveedor.setCustomParameters({ prompt: "select_account" });
 
@@ -100,6 +106,11 @@ async function iniciar() {
 
   /* ==============================================================
      1. CONFIRMACIÓN DE ASISTENCIA
+     --------------------------------------------------------------
+     Se guardan 3 documentos en un mismo lote (o todos o ninguno):
+     · confirmaciones/{uid}: la respuesta completa (privada: invitado + novios).
+     · lista/{uid}: nombre, tipo y nº de personas para la lista pública (solo si asiste).
+     · dedicatorias/{uid}: el mensaje SIN nombre, con el icono elegido (si quiere publicarlo).
      ============================================================== */
   const form = $("#rsvp-form"), done = $("#rsvp-done"), err = $(".form-error", form);
   const authBar = $("[data-auth-bar]"), authText = $("[data-auth-text]"), authHint = $("[data-auth-hint]");
@@ -107,12 +118,25 @@ async function iniciar() {
   let miConfirmacion = null;
   let enviando = false; // evita mostrar la tarjeta sin animación mientras se guarda una respuesta nueva
 
+  /* ----- Invitación (enlace ?inv=CÓDIGO): individual o familiar ----- */
+  async function cargarInvitacion(codigo, desdeEnlace) {
+    if (!codigo) return;
+    try {
+      const snap = await F.getDoc(F.doc(db, "invitaciones", codigo));
+      if (snap.exists()) B.ponerInvitacion({ codigo, ...snap.data() });
+      else if (desdeEnlace) B.olvidarInvitacion(); // enlace borrado o mal copiado
+    } catch (e) { console.error(e); }
+  }
+  cargarInvitacion(B.codigoInvitacion(), true);
+
   function rellenar(c) {
     form.nombre.value = c.nombre || "";
     $$('input[name="asistencia"]', form).forEach((r) => (r.checked = r.value === c.asistencia));
-    form.acompanantes.value = String(Math.min(2, c.acompanantes ?? 0));
     form.nombresAcompanantes.value = c.nombresAcompanantes || "";
     form.mensaje.value = c.mensaje || "";
+    const ico = ICONOS.includes(c.icono) ? c.icono : "corazon";
+    $$('input[name="icono"]', form).forEach((r) => (r.checked = r.value === ico));
+    form.publicarMensaje.checked = c.publicarMensaje !== false;
     B.ajustarFormulario();
   }
   // La tarjeta animada vive en main.js; aquí solo decidimos si se anima (respuesta nueva) o no (al volver)
@@ -125,27 +149,45 @@ async function iniciar() {
     if (!v.nombre?.trim() || !v.asistencia) {
       err.textContent = "Por favor, indica tu nombre y si vendrás."; err.hidden = false; return;
     }
+    const inv = B.invitacion;
+    const esFamiliar = inv.tipo === "familia";
+    const vienes = v.asistencia === "Sí";
+    // Solo una invitación familiar puede anotar más personas (una por línea)
+    const familia = vienes && esFamiliar ? lineas(v.nombresAcompanantes).map((n) => n.slice(0, 80)) : [];
+    if (familia.length > inv.miembros - 1) {
+      err.textContent = `Tu invitación es para ${inv.miembros} personas contándote a ti: anota como máximo ${inv.miembros - 1} nombres.`;
+      err.hidden = false; return;
+    }
     err.hidden = true;
     let user = auth.currentUser;
     enviando = true;
     if (!user) { try { user = await entrar(err); } catch { enviando = false; return; } }
-    const vienes = v.asistencia === "Sí";
+    const mensaje = (v.mensaje || "").trim().slice(0, 1000);
+    const icono = ICONOS.includes(v.icono) ? v.icono : "corazon";
+    const publicar = Boolean(mensaje) && v.publicarMensaje === "si";
     const datos = {
       email: user.email,
       nombre: v.nombre.trim().slice(0, 120),
       asistencia: v.asistencia,
-      acompanantes: vienes ? Math.min(2, Number(v.acompanantes) || 0) : 0,
-      nombresAcompanantes: vienes && v.acompanantes !== "0" ? (v.nombresAcompanantes || "").trim().slice(0, 600) : "",
-      // Ya no se preguntan; se envían vacíos por compatibilidad con las reglas anteriores
-      alergias: "",
-      movilidad: "No",
-      mensaje: (v.mensaje || "").trim().slice(0, 1000),
+      esFamiliar,
+      invitacion: inv.codigo || "",
+      acompanantes: familia.length,
+      nombresAcompanantes: familia.join("\n").slice(0, 600),
+      mensaje, icono, publicarMensaje: publicar,
       actualizado: F.serverTimestamp(),
     };
     if (!miConfirmacion) datos.creado = F.serverTimestamp();
     btnEnviar.disabled = true; btnEnviar.textContent = "Guardando…";
     try {
-      await F.setDoc(F.doc(db, "confirmaciones", user.uid), datos, { merge: true });
+      const lote = F.writeBatch(db);
+      lote.set(F.doc(db, "confirmaciones", user.uid), datos, { merge: true });
+      // Lista pública: solo nombre, tipo y número de personas (nunca el correo)
+      if (vienes) lote.set(F.doc(db, "lista", user.uid), { nombre: datos.nombre, tipo: esFamiliar ? "familia" : "individual", miembros: familia.length + 1, actualizado: F.serverTimestamp() });
+      else lote.delete(F.doc(db, "lista", user.uid));
+      // Dedicatoria pública: solo el texto y el icono
+      if (publicar) lote.set(F.doc(db, "dedicatorias", user.uid), { texto: mensaje, icono, actualizado: F.serverTimestamp() });
+      else lote.delete(F.doc(db, "dedicatorias", user.uid));
+      await lote.commit();
       miConfirmacion = { ...miConfirmacion, ...datos };
       mostrarHecho(miConfirmacion, true);
     } catch (e2) {
@@ -168,10 +210,61 @@ async function iniciar() {
     authText.textContent = `Confirmando como ${user.email}`;
     try {
       const snap = await F.getDoc(F.doc(db, "confirmaciones", user.uid));
-      if (snap.exists() && !enviando) { miConfirmacion = snap.data(); rellenar(miConfirmacion); mostrarHecho(miConfirmacion, false); }
-      else if (!form.nombre.value) form.nombre.value = user.displayName || "";
+      if (snap.exists() && !enviando) {
+        miConfirmacion = snap.data();
+        // Si confirmó con un enlace familiar desde otro dispositivo, recuperamos su invitación
+        if (miConfirmacion.invitacion && miConfirmacion.invitacion !== B.invitacion.codigo) await cargarInvitacion(miConfirmacion.invitacion, false);
+        rellenar(miConfirmacion); mostrarHecho(miConfirmacion, false);
+      } else if (!form.nombre.value) form.nombre.value = user.displayName || "";
     } catch (e) { console.error(e); }
   }
+
+  /* ==============================================================
+     1b. LISTA PÚBLICA DE CONFIRMADOS (sin total para los invitados)
+     ============================================================== */
+  const listaUl = $("[data-lista]"), listaEstado = $("[data-lista-estado]"), listaBuscar = $("[data-lista-buscar]");
+  let listaPublica = [];
+  function pintarLista() {
+    const q = norm(listaBuscar.value);
+    let hits = 0;
+    listaUl.replaceChildren(...listaPublica.map((p) => {
+      const fam = p.tipo === "familia";
+      const hit = q.length >= 2 && norm(p.nombre).includes(q);
+      if (hit) hits++;
+      return el("li", { className: (fam ? "familia" : "individual") + (hit ? " hit" : "") },
+        B.icono(fam ? "familia" : "persona"),
+        el("span", { className: "quien" }, el("b", { textContent: p.nombre }), el("small", { textContent: fam ? "Familia" : "Invitado" })),
+        fam ? el("span", { className: "miembros", textContent: `${p.miembros} integrantes` }) : null);
+    }));
+    if (!listaPublica.length) listaEstado.textContent = "Todavía no hay confirmados. ¡Sé el primero!";
+    else if (q.length < 2) listaEstado.textContent = "";
+    else listaEstado.textContent = hits ? "¡Ahí estás! Tu confirmación llegó." : "No encontramos ese nombre. Si aún no confirmaste, hazlo con el botón de abajo.";
+    if (hits) $(".hit", listaUl)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  listaBuscar.addEventListener("input", pintarLista);
+  F.onSnapshot(F.collection(db, "lista"), (qs) => {
+    listaPublica = qs.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    estado.lista = listaPublica;
+    pintarLista();
+  }, (e) => { console.error(e); listaEstado.textContent = "No pudimos cargar la lista en este momento."; });
+
+  /* ==============================================================
+     1c. DEDICATORIAS (mensajes públicos sin nombre)
+     ============================================================== */
+  const dedCaja = $("[data-dedicatorias]"), dedEstado = $("[data-ded-estado]");
+  const nombreIcono = { corazon: "Con cariño", hombre: "De un invitado", mujer: "De una invitada", pareja: "De una pareja", familia: "De una familia", nino: "De un niño o niña" };
+  F.onSnapshot(F.collection(db, "dedicatorias"), (qs) => {
+    const ds = qs.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.actualizado?.seconds || 0) - (a.actualizado?.seconds || 0));
+    estado.dedicatorias = ds;
+    dedEstado.hidden = ds.length > 0;
+    dedCaja.replaceChildren(...ds.map((d) => el("figure", { className: "dedicatoria" },
+      B.icono(ICONOS.includes(d.icono) ? d.icono : "corazon"),
+      el("blockquote", { textContent: d.texto }),
+      el("small", { textContent: nombreIcono[d.icono] || "Con cariño" }))));
+    if (estado.esAdmin) pintarAdmin();
+  }, (e) => console.error(e));
 
   /* ==============================================================
      2. CANCIONES (se guardan en Firestore; las leen los novios)
@@ -240,7 +333,6 @@ async function iniciar() {
   const login = $("[data-admin-login]"), panel = $("[data-admin-panel]"), adminBar = $("[data-admin-bar]");
   const adminMsg = $("[data-admin-msg]"), btnEntrarAdmin = $("[data-admin-signin]");
   let subs = [];
-  const estado = { confirmaciones: [], mesas: [], canciones: [], pendientes: [], publicadas: false };
 
   btnEntrarAdmin.addEventListener("click", () => entrar(adminMsg).catch(() => {}));
 
@@ -253,6 +345,9 @@ async function iniciar() {
   function alCambiarSesionAdmin(user) {
     subs.forEach((u) => u()); subs = [];
     const ok = esAdmin(user);
+    estado.esAdmin = ok;
+    // El enlace "Panel de Novios" del menú solo aparece para los administradores
+    $$("[data-nav-admin]").forEach((a) => (a.hidden = !ok));
     adminBar.hidden = !user;
     if (user) $("[data-admin-who]").textContent = user.email;
     login.hidden = ok; panel.hidden = !ok;
@@ -270,6 +365,7 @@ async function iniciar() {
     escuchar("mesas", "mesas", (a, b) => a.numero - b.numero);
     escuchar("canciones", "canciones", porFecha);
     escuchar("pendientes", "pendientes", (a, b) => (a.creado?.seconds || 0) - (b.creado?.seconds || 0));
+    escuchar("invitaciones", "invitaciones", porFecha);
     subs.push(F.onSnapshot(F.doc(db, "ajustes", "publico"), (s) => {
       estado.publicadas = s.exists() && s.data().mesasPublicadas === true; pintarAdmin();
     }));
@@ -278,33 +374,58 @@ async function iniciar() {
   function pintarAdmin() {
     // Conserva el foco del campo que se esté editando al redibujar
     const activo = document.activeElement?.dataset?.foco;
-    pintarConfirmados(); pintarMesasAdmin(); pintarCanciones(); pintarPendientes();
+    if (!estado.esAdmin) return;
+    pintarConfirmados(); pintarInvitaciones(); pintarMensajes(); pintarMesasAdmin(); pintarCanciones(); pintarPendientes();
     if (activo) $(`[data-foco="${activo}"]`)?.focus();
   }
 
-  /* ----- 4a. Confirmados: ver, editar y eliminar ----- */
+  /* ----- 4a. Confirmados: ver, editar y eliminar -----
+     El TOTAL real de personas solo se ve aquí (los invitados ven la lista sin números). */
+  const tipoDe = (c) => (c.esFamiliar ?? (c.acompanantes || 0) > 0) ? "familia" : "individual";
+  const personasDeConf = (c) => 1 + (c.acompanantes || 0);
   function pintarConfirmados() {
     const cs = estado.confirmaciones;
     const si = cs.filter((c) => c.asistencia === "Sí"), no = cs.filter((c) => c.asistencia === "No");
-    const acomp = si.reduce((t, c) => t + (c.acompanantes || 0), 0);
+    const familias = si.filter((c) => tipoDe(c) === "familia");
+    const total = si.reduce((t, c) => t + personasDeConf(c), 0);
+    const enFamilias = familias.reduce((t, c) => t + personasDeConf(c), 0);
     $("[data-stats]").replaceChildren(...[
-      [si.length + acomp, "personas asistirán"], [si.length, "invitados confirmaron"],
-      [acomp, "acompañantes"], [no.length, "no podrán ir"],
-    ].map(([n, t]) => el("div", { className: "stat" }, el("b", { textContent: n }), el("span", { textContent: t }))));
+      [total, "personas en total", "total"], [si.length - familias.length, "invitados individuales"],
+      [familias.length, `familias (${enFamilias} personas)`], [no.length, "no podrán ir"],
+    ].map(([n, t, cl]) => el("div", { className: "stat" + (cl ? " " + cl : "") }, el("b", { textContent: n }), el("span", { textContent: t }))));
     $("[data-guests]").replaceChildren(...(cs.length ? cs.map((c) => el("tr", { className: c.asistencia === "No" ? "is-no" : "" },
-      el("td", { textContent: c.nombre }), el("td", { textContent: c.asistencia }),
-      el("td", { textContent: c.acompanantes || 0, className: "num" }),
+      el("td", { textContent: c.nombre }),
+      el("td", { textContent: tipoDe(c) === "familia" ? "Familia" : "Individual" }),
+      el("td", { textContent: c.asistencia }),
+      el("td", { textContent: c.asistencia === "Sí" ? personasDeConf(c) : 0, className: "num" }),
       el("td", { textContent: lineas(c.nombresAcompanantes).join(", ") }),
       el("td", { textContent: c.mensaje || "" }),
       el("td", { textContent: c.email || "(a mano)" }), el("td", { textContent: fechaCorta(c.actualizado || c.creado) }),
       el("td", {}, el("div", { className: "acciones" },
         el("button", { type: "button", className: "edit", textContent: "Editar", onclick: () => abrirEdicion(c) }),
         botonBorrar("Eliminar", () => eliminarConfirmacion(c))))))
-      : [el("tr", {}, el("td", { colSpan: 8, textContent: "Todavía no hay confirmaciones." }))]));
+      : [el("tr", {}, el("td", { colSpan: 9, textContent: "Todavía no hay confirmaciones." }))]));
     // Etiquetas para la vista de celular (cada fila se muestra como ficha)
     const cab = $$(".guests thead th").map((th) => th.textContent);
     $$("[data-guests] tr").forEach((tr) => [...tr.cells].forEach((td, i) => (td.dataset.l = cab[i] || "")));
   }
+
+  // Línea de la lista pública que corresponde a una confirmación
+  const lineaPublica = (c) => ({ nombre: c.nombre, tipo: tipoDe(c), miembros: personasDeConf(c), actualizado: F.serverTimestamp() });
+  // Rehace la lista pública a partir de las confirmaciones (útil para respuestas antiguas)
+  $("[data-sync-lista]").addEventListener("click", async () => {
+    try {
+      const lote = F.writeBatch(db);
+      const ids = new Set();
+      for (const c of estado.confirmaciones) {
+        if (c.asistencia === "Sí") { lote.set(F.doc(db, "lista", c.id), lineaPublica(c)); ids.add(c.id); }
+        else lote.delete(F.doc(db, "lista", c.id));
+      }
+      for (const p of estado.lista) if (!ids.has(p.id)) lote.delete(F.doc(db, "lista", p.id));
+      await lote.commit();
+      B.toast("Lista pública actualizada");
+    } catch (e) { console.error(e); B.toast("No se pudo actualizar. Revisa las reglas de Firestore."); }
+  });
 
   // Quita a una o varias personas de cualquier mesa donde estén
   async function quitarDeMesas(nombres) {
@@ -316,16 +437,21 @@ async function iniciar() {
   }
   async function eliminarConfirmacion(c) {
     try {
-      await F.deleteDoc(F.doc(db, "confirmaciones", c.id));
+      const lote = F.writeBatch(db);
+      lote.delete(F.doc(db, "confirmaciones", c.id));
+      lote.delete(F.doc(db, "lista", c.id));
+      lote.delete(F.doc(db, "dedicatorias", c.id));
+      await lote.commit();
       await quitarDeMesas(personasDe(c));
       B.toast(`Eliminado: ${c.nombre}`);
     } catch (e) { console.error(e); B.toast("No se pudo eliminar. Inténtalo de nuevo."); }
   }
 
-  const columnas = ["Nombre", "Asiste", "Acompañantes", "Nombres acompañantes", "Mensaje", "Correo", "Mesa", "Fecha"];
+  const columnas = ["Nombre", "Tipo", "Asiste", "Personas", "Integrantes", "Mensaje", "Correo", "Mesa", "Fecha"];
   function filas() {
     const mesaDe = (n) => estado.mesas.find((m) => (m.invitados || []).some((x) => norm(x) === norm(n)))?.numero ?? "";
-    return estado.confirmaciones.map((c) => [c.nombre, c.asistencia, c.acompanantes || 0, lineas(c.nombresAcompanantes).join(", "),
+    return estado.confirmaciones.map((c) => [c.nombre, tipoDe(c) === "familia" ? "Familia" : "Individual", c.asistencia,
+      c.asistencia === "Sí" ? personasDeConf(c) : 0, lineas(c.nombresAcompanantes).join(", "),
       c.mensaje || "", c.email || "", mesaDe(c.nombre), fechaCorta(c.actualizado || c.creado)]);
   }
   $("[data-csv]").addEventListener("click", () => {
@@ -337,20 +463,25 @@ async function iniciar() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  // Formulario para añadir a mano o editar una confirmación
-  const manual = $("[data-manual-form]");
+  // Formulario para agregar a mano (WhatsApp, llamada) o editar una confirmación
+  const manual = $("[data-manual-form]"), manualFamilia = $("[data-manual-familia]");
   let editando = null; // confirmación que se está editando (null = alta nueva)
+  const ajustarManual = () => { manualFamilia.hidden = manual.tipo.value !== "familia"; };
+  manual.tipo.addEventListener("change", ajustarManual);
   function abrirFormulario(c) {
     editando = c;
     manual.reset();
-    $("[data-manual-title]").textContent = c ? `Editar a ${c.nombre}` : "Añadir invitado";
+    $("[data-manual-title]").textContent = c ? `Editar a ${c.nombre}` : "Agregar invitado";
     $("[data-manual-note]").hidden = Boolean(c);
     if (c) {
       manual.nombre.value = c.nombre || "";
+      manual.tipo.value = tipoDe(c);
       manual.asistencia.value = c.asistencia || "Sí";
-      manual.acompanantes.value = String(Math.min(2, c.acompanantes || 0));
+      manual.personas.value = String(personasDeConf(c));
       manual.nombresAcompanantes.value = c.nombresAcompanantes || "";
+      manual.mensaje.value = c.mensaje || "";
     }
+    ajustarManual();
     manual.hidden = false;
     manual.scrollIntoView({ block: "center" });
     manual.nombre.focus();
@@ -364,16 +495,33 @@ async function iniciar() {
     const v = Object.fromEntries(new FormData(manual));
     if (!v.nombre.trim()) return;
     const vienes = v.asistencia === "Sí";
+    const esFamiliar = v.tipo === "familia";
+    const integrantes = esFamiliar ? lineas(v.nombresAcompanantes).map((n) => n.slice(0, 80)) : [];
+    // Personas en total: lo que indiquen (por WhatsApp a veces solo dicen "vamos 5"),
+    // nunca menos que los nombres escritos + el representante.
+    const personas = esFamiliar ? Math.max(integrantes.length + 1, Math.min(30, Number(v.personas) || 1)) : 1;
     const datos = {
-      nombre: v.nombre.trim().slice(0, 120), asistencia: v.asistencia,
-      acompanantes: vienes ? Math.max(0, Math.min(2, Number(v.acompanantes) || 0)) : 0,
-      nombresAcompanantes: vienes ? v.nombresAcompanantes.trim().slice(0, 600) : "",
+      nombre: v.nombre.trim().slice(0, 120), asistencia: v.asistencia, esFamiliar,
+      acompanantes: personas - 1,
+      nombresAcompanantes: integrantes.join("\n").slice(0, 600),
+      mensaje: (v.mensaje || "").trim().slice(0, 1000),
       actualizado: F.serverTimestamp(),
     };
     try {
+      const lote = F.writeBatch(db);
+      const ref = editando ? F.doc(db, "confirmaciones", editando.id) : F.doc(F.collection(db, "confirmaciones"));
+      if (editando) lote.update(ref, datos);
+      else lote.set(ref, { email: "", invitacion: "", icono: "corazon", publicarMensaje: false, creado: F.serverTimestamp(), ...datos });
+      if (vienes) lote.set(F.doc(db, "lista", ref.id), lineaPublica(datos));
+      else lote.delete(F.doc(db, "lista", ref.id));
+      // Si la dedicatoria estaba publicada y cambió el mensaje, se actualiza (o se quita si quedó vacío)
+      if (estado.dedicatorias.some((d) => d.id === ref.id)) {
+        if (datos.mensaje) lote.update(F.doc(db, "dedicatorias", ref.id), { texto: datos.mensaje, actualizado: F.serverTimestamp() });
+        else lote.delete(F.doc(db, "dedicatorias", ref.id));
+      }
+      await lote.commit();
       if (editando) {
         const antes = editando;
-        await F.updateDoc(F.doc(db, "confirmaciones", antes.id), datos);
         // Si cambió el nombre del invitado, lo actualizamos también en su mesa
         if (antes.nombre !== datos.nombre) {
           const mesa = estado.mesas.find((m) => (m.invitados || []).some((x) => norm(x) === norm(antes.nombre)));
@@ -382,18 +530,87 @@ async function iniciar() {
             await F.updateDoc(F.doc(db, "mesas", mesa.id), { invitados: mesa.invitados.map((x) => (x === viejo ? datos.nombre : x)) });
           }
         }
-        // Quien ya no viene (el invitado o acompañantes que se quitaron) sale de las mesas
+        // Quien ya no viene (el invitado o integrantes que se quitaron) sale de las mesas
         const ahora = new Set(personasDe({ ...antes, ...datos }).map(norm));
         await quitarDeMesas(personasDe(antes).filter((n) => norm(n) !== norm(antes.nombre) && !ahora.has(norm(n))));
         if (!vienes) await quitarDeMesas([datos.nombre]);
         B.toast("Cambios guardados");
       } else {
-        await F.addDoc(F.collection(db, "confirmaciones"), { email: "", mensaje: "", creado: F.serverTimestamp(), ...datos });
-        B.toast("Invitado añadido");
+        B.toast("Invitado agregado");
       }
       cerrarFormulario();
     } catch (e2) { console.error(e2); B.toast("No se pudo guardar. Inténtalo de nuevo."); }
   });
+
+  /* ----- 4a-bis. Invitaciones: un enlace por invitado o familia ----- */
+  const invForm = $("[data-inv-form]");
+  const ajustarInvForm = () => { $("[data-inv-miembros]").hidden = invForm.tipo.value !== "familia"; };
+  invForm.tipo.addEventListener("change", ajustarInvForm);
+  ajustarInvForm();
+  // Código corto y difícil de adivinar (sin letras que se confunden: 0/O, 1/l)
+  function nuevoCodigo() {
+    const abc = "abcdefghijkmnpqrstuvwxyz23456789";
+    const r = crypto.getRandomValues(new Uint32Array(8));
+    return [...r].map((x) => abc[x % abc.length]).join("");
+  }
+  const urlInvitacion = (codigo) => `${location.origin}${location.pathname}?inv=${codigo}#rsvp`;
+  invForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(invForm));
+    if (!v.nombre.trim()) return;
+    const fam = v.tipo === "familia";
+    const codigo = nuevoCodigo();
+    invForm.reset(); ajustarInvForm(); // listo para la siguiente invitación
+    try {
+      await F.setDoc(F.doc(db, "invitaciones", codigo), {
+        nombre: v.nombre.trim().slice(0, 80), tipo: fam ? "familia" : "individual",
+        miembros: fam ? Math.max(2, Math.min(30, Number(v.miembros) || 2)) : 1, creado: F.serverTimestamp(),
+      });
+      B.copy(urlInvitacion(codigo), "Enlace creado y copiado");
+    } catch (e2) { console.error(e2); B.toast("No se pudo crear. Revisa las reglas de Firestore."); }
+  });
+  function pintarInvitaciones() {
+    const invs = estado.invitaciones;
+    const confirmadas = (codigo) => estado.confirmaciones.filter((c) => c.invitacion === codigo);
+    $("[data-inv-resumen]").textContent = invs.length
+      ? `${invs.length} enlaces creados · ${invs.filter((i) => confirmadas(i.id).length).length} ya respondieron.`
+      : "Aún no hay enlaces. Crea el primero arriba.";
+    $("[data-inv-list]").replaceChildren(...invs.map((i) => {
+      const fam = i.tipo === "familia";
+      const resp = confirmadas(i.id);
+      const url = urlInvitacion(i.id);
+      const texto = `¡Hola! ${CONFIG.novio} y ${CONFIG.novia} te invitamos a nuestra boda. Confirma tu asistencia aquí: ${url}`;
+      return el("li", {},
+        el("div", { className: "inv-top" },
+          el("b", { textContent: i.nombre }),
+          el("span", { className: "etq " + (fam ? "fam" : "ind"), textContent: fam ? `Familiar · ${i.miembros} personas` : "Individual" }),
+          resp.length
+            ? el("span", { className: "etq ok", textContent: resp.map((c) => `${c.asistencia === "Sí" ? "Asiste" : "No asiste"}${c.esFamiliar ? ` (${personasDeConf(c)})` : ""}`).join(" · ") })
+            : el("span", { className: "etq pend", textContent: "Pendiente" })),
+        el("span", { className: "inv-url", textContent: url }),
+        el("div", { className: "inv-acc" },
+          el("button", { type: "button", className: "btn btn-small", textContent: "Copiar enlace", onclick: () => B.copy(url) }),
+          el("a", { className: "btn btn-outline btn-small", href: "https://wa.me/?text=" + encodeURIComponent(texto), target: "_blank", rel: "noopener", textContent: "Enviar por WhatsApp" }),
+          botonBorrar("Borrar", () => F.deleteDoc(F.doc(db, "invitaciones", i.id)))));
+    }));
+  }
+
+  /* ----- 4a-ter. Mensajes completos (con nombre) y qué se publica ----- */
+  function pintarMensajes() {
+    const conMsg = estado.confirmaciones.filter((c) => (c.mensaje || "").trim());
+    const publicadas = new Set(estado.dedicatorias.map((d) => d.id));
+    $("[data-admin-msgs]").replaceChildren(...(conMsg.length ? conMsg.map((c) => {
+      const pub = publicadas.has(c.id);
+      const ico = ICONOS.includes(c.icono) ? c.icono : "corazon";
+      return el("li", {},
+        el("div", { className: "msg-top" }, B.icono(ico), el("b", { textContent: c.nombre }),
+          el("span", { className: "etq " + (pub ? "ok" : "pend"), textContent: pub ? "Publicado" : "Privado" })),
+        el("p", { textContent: c.mensaje }),
+        el("div", { className: "inv-acc" }, pub
+          ? el("button", { type: "button", className: "btn btn-outline btn-small", textContent: "Ocultar de la web", onclick: () => F.deleteDoc(F.doc(db, "dedicatorias", c.id)) })
+          : el("button", { type: "button", className: "btn btn-small", textContent: "Publicar sin nombre", onclick: () => F.setDoc(F.doc(db, "dedicatorias", c.id), { texto: c.mensaje.slice(0, 1000), icono: ico, actualizado: F.serverTimestamp() }) })));
+    }) : [el("li", { textContent: "Todavía no hay mensajes." })]));
+  }
 
   /* ----- 4b. Mesas ----- */
   const publish = $("[data-publish]");

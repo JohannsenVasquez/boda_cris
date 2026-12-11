@@ -48,7 +48,7 @@ El plan gratuito (Spark) alcanza de sobra para una boda: 50 000 lecturas y 20 00
 ### 5. Poner las reglas de seguridad
 1. En Firestore, pestaña **Reglas**.
 2. Borra lo que haya y pega todo el contenido del archivo `firebase/firestore.rules` de este repositorio: [ver el archivo](https://github.com/JohannsenVasquez/boda_cris/blob/main/firebase/firestore.rules) · [versión para copiar (texto plano)](https://raw.githubusercontent.com/JohannsenVasquez/boda_cris/main/firebase/firestore.rules).
-3. Cambia los 3 correos de `esAdmin()` por los de Cris, Angui y Johannsen, **en minúsculas**.
+3. Cambia los 3 correos de `esAdmin()` por los de Cris, Angie y Johannsen, **en minúsculas**.
 4. **Publicar**.
 5. Pon esos mismos 3 correos en `CONFIG.admins` (`assets/js/main.js`).
 
@@ -60,8 +60,13 @@ El plan gratuito (Spark) alcanza de sobra para una boda: 50 000 lecturas y 20 00
 
 ## Cómo se usa el panel (#admin)
 
-- **Confirmados**: cifras (personas que asistirán, acompañantes, movilidad, alergias), la tabla completa,
-  **Descargar Excel (CSV)** y **Añadir invitado a mano** (para quien confirmó por WhatsApp o teléfono).
+- **Confirmados**: el total real de personas, cuántos individuales y cuántas familias (con sus personas),
+  la tabla completa, **Descargar Excel (CSV)**, **Agregar invitado manualmente** (para quien confirmó por
+  WhatsApp o teléfono: tipo, asistencia y número de personas) y **Actualizar lista pública** (vuelve a publicar
+  a todos los que asisten; úsalo una vez después de cambiar las reglas, para incluir respuestas antiguas).
+- **Invitaciones**: crea un enlace individual o familiar (con el número de personas), cópialo o envíalo por
+  WhatsApp. Ves quién ya respondió.
+- **Mensajes**: todos los mensajes con el nombre de quien los escribió; puedes publicarlos sin nombre u ocultarlos.
 - **Mesas**: **Nueva mesa** → pon el número, un nombre opcional (p. ej. "Familia de la novia") y las sillas.
   Añade personas desde la lista de confirmados (cada acompañante aparece por separado) o escribe otro nombre.
   Cuando una mesa está llena no deja añadir más; aumenta las sillas si hace falta.

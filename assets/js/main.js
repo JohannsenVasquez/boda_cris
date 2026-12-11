@@ -7,7 +7,7 @@
 const CONFIG = {
   // --- Los novios ---
   novio: "Cris",
-  novia: "Angui",
+  novia: "Angie",
   novioCompleto: "Cristopher Ynga Julon",
   noviaCompleto: "Anguely Yanile Ramos Carranza",
 
@@ -29,15 +29,17 @@ const CONFIG = {
   email: "[EMAIL]",                  // donde recibirás RSVP y canciones en modo mailto
   fechaLimiteRsvp: "[FECHA_LÍMITE]", // texto libre, p. ej. "15 de agosto"
 
-  // --- Álbum compartido para el QR (ver README, sección "Álbum de fotos") ---
-  albumUrl: "https://photos.app.goo.gl/TU-ALBUM-COMPARTIDO",
+  // --- Álbum compartido para el QR y el enlace "haz clic aquí" ---
+  // 👉 Cuando crees el álbum en Dropbox ("Solicitar archivos"), pega aquí su enlace.
+  //    Mientras diga PEGA_AQUI..., la web muestra "El enlace estará listo muy pronto".
+  albumUrl: "PEGA_AQUI_EL_ENLACE_DE_DROPBOX",
   // Desde cuándo se muestra el QR en la web. "" = siempre visible.
   albumDesde: "2027-02-22T00:00:00-05:00",
 
   // --- Galería: archivos dentro de la carpeta fotos/ (añade o quita líneas) ---
   // alta: true ocupa dos filas (úsalo con fotos verticales)
   galeria: [
-    { archivo: "galeria-01.jpg", texto: "Cris y Angui entre flores", alta: true },
+    { archivo: "galeria-01.jpg", texto: "Cris y Angie entre flores", alta: true },
     { archivo: "galeria-02.jpg", texto: "Un abrazo en el jardín" },
     { archivo: "galeria-03.jpg", texto: "Junto a la laguna", alta: true },
     { archivo: "galeria-04.jpg", texto: "El anillo" },
@@ -60,12 +62,29 @@ const CONFIG = {
   // Correos que pueden entrar al panel privado (#admin). DEBEN coincidir con firebase/firestore.rules
   admins: [
     "cristoferyngajulon53@gmail.com",
-    "CORREO_DE_ANGUI@gmail.com",
+    "CORREO_DE_ANGIE@gmail.com",
     "johann.vc98@gmail.com",
   ],
 
-  // --- Mesa de regalos ---
-  regalosUrl: "https://www.ejemplo.com/lista-de-bodas",
+  // --- ¿Dónde alojarse? (sección de hoteles) ---
+  // nombre, direccion, ciudad y un texto breve. "maps" es opcional: si lo dejas vacío
+  // se busca en Google Maps con el nombre y la dirección. "web" (opcional) añade un botón
+  // a Booking o a la página del hotel.
+  // [NOMBRE] Los dos primeros aún no tienen nombre: cuando lo sepas, cámbialo aquí.
+  hoteles: [
+    { nombre: "Hotel", direccion: "Av. Cajamarca Sur N.° 765", ciudad: "Nueva Cajamarca",
+      texto: "Hospedaje en Nueva Cajamarca, sobre la Av. Cajamarca Sur." },
+    { nombre: "Hotel", direccion: "Jr. Libertad", ciudad: "Nueva Cajamarca",
+      texto: "Hospedaje en Nueva Cajamarca, en el jirón Libertad." },
+    { nombre: "Angaiza Hostal", direccion: "Jr. Angaiza 1160", ciudad: "Rioja",
+      texto: "Hostal en Rioja, a unos 10 minutos de Villa Belén." },
+    { nombre: "Hostal Calipso Rioja", direccion: "Jr. Libertad 701", ciudad: "Rioja",
+      texto: "Hostal en Rioja, a unos 10 minutos de Villa Belén." },
+    { nombre: "Gran Bombonaje Rioja Hotel", direccion: "Jr. Angaiza", ciudad: "Rioja",
+      texto: "Hotel en Rioja, a unos 10 minutos de Villa Belén." },
+    { nombre: "Rioja Plaza Hotel", direccion: "", ciudad: "Rioja",
+      texto: "Hotel en Rioja, a unos 10 minutos de Villa Belén." },
+  ],
 
   // --- Confirmación de asistencia SIN Firebase (respaldo) ---
   // modo: "mailto" | "googleForm" | "nativo"
@@ -114,7 +133,7 @@ const CONFIG = {
   }
 
   /* ---------- Copiar al portapapeles (con alternativa antigua) ---------- */
-  async function copy(text) {
+  async function copy(text, aviso = "Copiado") {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -123,12 +142,23 @@ const CONFIG = {
       try { document.execCommand("copy"); } catch { /* nada */ }
       ta.remove();
     }
-    toast("Copiado");
+    toast(aviso);
+  }
+
+  /* ---------- Icono SVG desde los <symbol id="i-..."> del HTML ---------- */
+  function icono(nombre, clase = "ico") {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", clase); svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(ns, "use");
+    use.setAttribute("href", "#i-" + nombre);
+    svg.append(use);
+    return svg;
   }
 
   const usaFirebase = Boolean(CONFIG.firebase && CONFIG.firebase.apiKey);
   // Herramientas compartidas con datos.js (módulo de Firebase)
-  window.boda = { toast, copy, store, usaFirebase };
+  window.boda = { toast, copy, store, usaFirebase, icono };
 
   /* ---------- 0. Rellenar los datos de CONFIG en el HTML ---------- */
   const fmt = (opts) => new Intl.DateTimeFormat("es-PE", { timeZone: CONFIG.zonaHoraria, ...opts }).format(boda);
@@ -148,8 +178,23 @@ const CONFIG = {
   document.title = `${CONFIG.novio} & ${CONFIG.novia} · Nuestra boda`;
   $$("[data-maps-link]").forEach((a) => (a.href = CONFIG.mapsLink));
   $$("[data-album-link]").forEach((a) => (a.href = CONFIG.albumUrl));
-  $$("[data-gift-link]").forEach((a) => (a.href = CONFIG.regalosUrl));
   if (CONFIG.mapaEmbed) $("[data-map-iframe]").src = CONFIG.mapaEmbed;
+
+  /* ---------- 5.1 ¿Dónde alojarse? (tarjetas desde CONFIG.hoteles) ---------- */
+  const crear = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos.filter((h) => h != null)); return n; };
+  $("[data-hoteles]").replaceChildren(...(CONFIG.hoteles || []).map((h) => {
+    const donde = [h.direccion, h.ciudad, "San Martín"].filter(Boolean).join(", ");
+    const maps = h.maps || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${h.nombre} ${donde}`);
+    return crear("article", { className: "hotel" },
+      icono("cama", "hotel-ic"),
+      crear("h3", { textContent: h.nombre }),
+      crear("p", { className: "ciudad", textContent: h.ciudad }),
+      crear("p", { className: "dir" }, icono("pin"), h.direccion ? `${h.direccion}, ${h.ciudad}` : h.ciudad),
+      h.texto ? crear("p", { className: "txt", textContent: h.texto }) : null,
+      crear("div", { className: "acciones-hotel" },
+        crear("a", { className: "btn btn-outline btn-small", href: maps, target: "_blank", rel: "noopener", textContent: "Ver en Google Maps" }),
+        h.web ? crear("a", { className: "btn btn-outline btn-small", href: h.web, target: "_blank", rel: "noopener", textContent: "Reservar" }) : null));
+  }));
 
   /* ---------- Navegación: menú móvil y fondo al hacer scroll ---------- */
   const nav = $(".nav"), menu = $("#menu"), toggle = $(".nav-toggle");
@@ -279,8 +324,8 @@ const CONFIG = {
     $("[data-done-text]", tarjeta).textContent = msg;
 
     const filas = [["Asistencia", vienes ? "Sí, asistiré" : "No podré asistir"]];
-    if (vienes) filas.push(["Acompañantes", String(c.acompanantes || 0)]);
     const nombres = String(c.nombresAcompanantes || "").split("\n").map((x) => x.trim()).filter(Boolean);
+    if (vienes && c.esFamiliar) filas.push(["Familia", `${1 + (c.acompanantes || 0)} personas`]);
     if (vienes && nombres.length) filas.push(["Con", nombres.join(", ")]);
     if (c.email) filas.push(["Correo", c.email]);
     $("[data-exito-resumen]", tarjeta).replaceChildren(...filas.map(([k, v]) => {
@@ -305,7 +350,7 @@ const CONFIG = {
     tarjeta.hidden = false;
     tarjeta.classList.remove("anim");
     if (animar) { void tarjeta.offsetWidth; tarjeta.classList.add("anim"); }
-    store.set("boda-rsvp", { nombre: c.nombre, asistencia: c.asistencia, acompanantes: c.acompanantes || 0, nombresAcompanantes: c.nombresAcompanantes || "", email: c.email || "" });
+    store.set("boda-rsvp", { nombre: c.nombre, asistencia: c.asistencia, esFamiliar: Boolean(c.esFamiliar), acompanantes: c.acompanantes || 0, nombresAcompanantes: c.nombresAcompanantes || "", email: c.email || "" });
     if (animar) tarjeta.scrollIntoView({ behavior: menosMovimiento ? "auto" : "smooth", block: "center" });
   }
   function volverAlFormulario() {
@@ -319,14 +364,40 @@ const CONFIG = {
   const guardado = store.get("boda-rsvp", null);
   if (guardado && guardado.nombre) mostrarExito(guardado, { animar: false });
 
-  /* ---------- 6. RSVP ---------- */
-  const rsvp = $("#rsvp-form"), done = $("#rsvp-done"), err = $(".form-error", rsvp), ifYes = $(".if-yes", rsvp);
-  const nombresAcomp = $("[data-companions-names]", rsvp);
+  /* ---------- 6. RSVP ----------
+     Tipo de invitación:
+     · Sin enlace, o con enlace individual → solo nombre y asistencia (sin acompañantes).
+     · Con enlace familiar (?inv=CÓDIGO) → aparece el campo para los nombres de la familia.
+     El código se guarda en este navegador para que siga valiendo aunque se recargue sin él.
+     datos.js lee la invitación de Firestore y llama a boda.ponerInvitacion(). */
+  const rsvp = $("#rsvp-form"), done = $("#rsvp-done"), err = $(".form-error", rsvp);
+  const familiaCampos = $("[data-familia-campos]", rsvp), firma = $("[data-firma]", rsvp);
+  const invitacion = { codigo: "", tipo: "individual", nombre: "", miembros: 1 };
+  const paramInv = new URLSearchParams(location.search).get("inv");
+  if (paramInv && /^[A-Za-z0-9_-]{4,40}$/.test(paramInv)) store.set("boda-inv", paramInv);
+  window.boda.invitacion = invitacion;
+  window.boda.codigoInvitacion = () => store.get("boda-inv", null);
+  window.boda.olvidarInvitacion = () => { try { localStorage.removeItem("boda-inv"); } catch { /* nada */ } };
+  window.boda.ponerInvitacion = (inv) => {
+    Object.assign(invitacion, { codigo: inv.codigo || "", tipo: inv.tipo === "familia" ? "familia" : "individual", nombre: inv.nombre || "", miembros: Number(inv.miembros) || 1 });
+    const fam = invitacion.tipo === "familia";
+    $("[data-inv-banner]").hidden = !invitacion.nombre;
+    $("[data-inv-tipo]").textContent = fam ? "Invitación familiar" : "Invitación individual";
+    $("[data-inv-nombre]").textContent = invitacion.nombre;
+    $("[data-inv-icono]").setAttribute("href", fam ? "#i-familia" : "#i-persona");
+    $("[data-inv-detalle]").textContent = fam
+      ? `Válida para ${invitacion.miembros} personas, contándote a ti.`
+      : "Esta invitación es solo para ti.";
+    $("[data-familia-max]").textContent = fam ? `Puedes anotar hasta ${invitacion.miembros - 1} personas además de ti.` : "";
+    $("[data-nombre-label]").textContent = fam ? "Tu nombre y apellidos (quien confirma por la familia)" : "Nombre y apellidos";
+    ajustarFormulario();
+  };
   const ajustarFormulario = () => {
-    ifYes.hidden = rsvp.asistencia.value === "No";
-    nombresAcomp.hidden = rsvp.acompanantes.value === "0";
+    familiaCampos.hidden = !(invitacion.tipo === "familia" && rsvp.asistencia.value !== "No");
+    firma.hidden = !rsvp.mensaje.value.trim();
   };
   rsvp.addEventListener("change", ajustarFormulario);
+  rsvp.mensaje.addEventListener("input", ajustarFormulario);
   ajustarFormulario();
   window.boda.ajustarFormulario = ajustarFormulario;
   if (usaFirebase) $$("[data-mail-row]").forEach((el) => (el.hidden = true));
@@ -345,10 +416,10 @@ const CONFIG = {
       return;
     }
     err.hidden = true;
-    if (v.asistencia === "No") { v.acompanantes = "0"; v.nombresAcompanantes = ""; }
+    // Sin Firebase solo hay invitación individual: no se envían acompañantes
+    v.nombresAcompanantes = ""; v.acompanantes = 0;
     const resumen = [
       `Nombre: ${v.nombre.trim()}`, `Asistencia: ${v.asistencia}`,
-      `Acompañantes: ${v.acompanantes}`, `Nombres: ${v.nombresAcompanantes || "—"}`,
       `Mensaje: ${v.mensaje || "—"}`,
     ].join("\n");
 
@@ -410,10 +481,16 @@ const CONFIG = {
           ctx.fillRect(Math.floor((c + 4) * celda), Math.floor((r + 4) * celda), Math.ceil(celda), Math.ceil(celda));
   }
   const albumAbierto = !CONFIG.albumDesde || Date.now() >= new Date(CONFIG.albumDesde).getTime();
+  const albumListo = /^https?:\/\//.test(CONFIG.albumUrl || "");
   $$("[data-album-only]").forEach((el) => (el.hidden = !albumAbierto));
+  // Mientras no se pegue el enlace real de Dropbox, se oculta el enlace y se avisa
+  $$("[data-album-link]").forEach((a) => (a.hidden = !albumListo));
+  $("[data-album-pendiente]").hidden = albumListo;
   $("[data-album-wait]").hidden = albumAbierto;
   const qrCanvas = $("#qr");
-  if (window.qrcode) {
+  if (!albumListo) {
+    qrCanvas.hidden = true; $("[data-qr-download]").hidden = true;
+  } else if (window.qrcode) {
     dibujarQR(qrCanvas, CONFIG.albumUrl, 480); // 480 px internos → nítido en pantallas retina
     $("[data-qr-download]").addEventListener("click", () => {
       const grande = document.createElement("canvas");
@@ -424,9 +501,6 @@ const CONFIG = {
   } else {
     qrCanvas.replaceWith(Object.assign(document.createElement("p"), { textContent: "No se pudo generar el QR. Usa el enlace de la izquierda." }));
   }
-
-  /* ---------- 8. Copiar número de cuenta ---------- */
-  $$("[data-copy-text]").forEach((b) => b.addEventListener("click", () => copy(b.dataset.copyText)));
 
   /* ---------- 9. FAQ: solo una pregunta abierta a la vez ---------- */
   const faqs = $$(".faq details");
@@ -444,7 +518,7 @@ const CONFIG = {
   mostrarAdmin();
 
   /* ---------- Ramas decorativas en las esquinas de algunas secciones ---------- */
-  ["#historia", "#lugar", "#rsvp", "#fotos", "#faq", "#vestimenta"].forEach((sel, i) => {
+  ["#historia", "#lugar", "#rsvp", "#dedicatorias", "#fotos", "#faq", "#vestimenta"].forEach((sel, i) => {
     const sec = $(sel);
     if (!sec) return;
     const lado = i % 2 ? "br" : "tl";

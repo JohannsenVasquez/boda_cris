@@ -1,4 +1,4 @@
-# Boda de Cris & Angui 💍
+# Boda de Cris & Angie 💍
 
 **Lunes 22 de febrero de 2027 · 3:00 pm · Villa Belén Bungalows, Rioja (San Martín)**
 
@@ -35,10 +35,10 @@ Edita el objeto `CONFIG` del principio. Desde ahí se rellenan solos en toda la 
 | `albumUrl`, `albumDesde` | Álbum compartido (QR) y desde cuándo se muestra |
 | `galeria` | Lista de fotos de la galería (archivos dentro de `fotos/`) |
 | `firebase`, `admins` | Base de datos y correos con acceso al panel privado |
-| `regalosUrl` | Enlace a la lista de regalos |
+| `hoteles` | Hoteles de la sección «¿Dónde alojarse?» (nombre, dirección, ciudad, texto) |
 
 ### Textos pendientes (`index.html`)
-Quedan por completar los textos entre corchetes: `[AÑOS]`, `[LUGAR_DONDE_SE_CONOCIERON]`, `[FECHA_LÍMITE]` y `[EMAIL]` (en `main.js`), `[NOMBRE_TIENDA]`, `[BANCO]`, `[NÚMERO DE CUENTA / CCI]` y las respuestas marcadas `[CONFIRMAR]` en Preguntas frecuentes.
+Quedan por completar los textos entre corchetes: `[AÑOS]`, `[LUGAR_DONDE_SE_CONOCIERON]`, `[FECHA_LÍMITE]` y `[EMAIL]` (en `main.js`), el enlace de Dropbox en `CONFIG.albumUrl` y los nombres de los dos hoteles de Nueva Cajamarca en `CONFIG.hoteles`.
 
 ### Fotos (`fotos/`)
 Sube cada foto a `fotos/` con el **mismo nombre** que el marcador y aparece en la web en 1-2 minutos. Tamaños recomendados y cómo reducir el peso: [fotos/LEEME.md](fotos/LEEME.md).
@@ -47,33 +47,24 @@ Sube cada foto a `fotos/` con el **mismo nombre** que el marcador y aparece en l
 
 Configúralo con [firebase/COMO-CONFIGURAR.md](firebase/COMO-CONFIGURAR.md). En resumen:
 
+- **Invitaciones con enlace:** en el Panel de Novios → *Invitaciones* se crea un enlace por invitado o familia (`…/boda_cris/?inv=código#rsvp`) y se envía por WhatsApp. Con un enlace **familiar**, quien confirma escribe los nombres de su familia (hasta el número de personas indicado). Con uno **individual**, o sin enlace, confirma solo esa persona. El invitado no puede elegir el tipo: lo decide el enlace y lo comprueban las reglas de Firestore.
 - **Confirmar asistencia (#rsvp):** el invitado llena el formulario y entra con su cuenta de Google. La respuesta se guarda a su nombre y correo y puede cambiarla cuando quiera.
+- **Lista de confirmados (#confirmados):** pública, con icono de persona o de familia y el número de integrantes de cada familia. El total de personas solo se ve en el panel. Quien no se encuentra tiene un botón para confirmar.
+- **Mensajes para los novios (#dedicatorias):** el mensaje del formulario se publica **sin nombre**, con el icono que elija el invitado (corazón, hombre, mujer, pareja, familia, niño/a). Puede desmarcar «Mostrar mi mensaje» para que sea privado.
 - **Encuentra tu mesa (#mesas):** cuando los novios publican las mesas, cualquier invitado busca su nombre y ve su mesa.
-- **Panel privado (#admin):** solo para los correos de `CONFIG.admins` y `firestore.rules`. Lista de confirmados con cifras y descarga a Excel, alta manual, armado de mesas (número, nombre, sillas, quién se sienta), canciones sugeridas y lista de pendientes.
+- **Panel de Novios (#admin):** solo para los correos de `CONFIG.admins` y `firestore.rules` (el enlace del menú solo aparece al entrar con uno de ellos). Total real de personas, individuales y familias, descarga a Excel, alta manual (WhatsApp) con número de personas, enlaces de invitación, mensajes completos con nombre (publicar u ocultar), armado de mesas (número, nombre, sillas, quién se sienta), canciones sugeridas y lista de pendientes.
 
 Mientras `CONFIG.firebase.apiKey` esté vacío, la web funciona igual y el formulario usa el modo de respaldo `CONFIG.rsvp.modo` (`"mailto"` o `"googleForm"`).
 
 ## 3. Álbum de fotos con código QR
 
-GitHub Pages solo sirve archivos: **no puede recibir fotos**. El QR apunta a un álbum externo. Ninguna opción gratuita oculta las fotos automáticamente hasta una fecha, así que comparamos:
+GitHub Pages solo sirve archivos: **no puede recibir fotos**. El QR apunta a un álbum externo. Usaremos **Dropbox «Solicitar archivos»**: los invitados suben fotos y videos **sin necesitar cuenta** y solo los novios las ven.
 
-| | Google Fotos (álbum compartido) | Dropbox «Solicitar archivos» |
-|---|---|---|
-| ¿El invitado puede borrar o cambiar su foto? | **Sí**, puede quitar las fotos que él subió | **No**, una vez enviada no la ve ni la borra |
-| ¿Quién ve las fotos? | Todos los que tengan el enlace | **Solo los novios** |
-| ¿Necesita cuenta? | Sí, de Google | No |
-| ¿Se pueden ocultar hasta una fecha? | No. Si dejas de compartir el álbum, se borran las fotos que subieron otros | No hace falta: ya son privadas |
+1. [dropbox.com](https://www.dropbox.com) → crea la carpeta "Boda Cris & Angie".
+2. *Solicitar archivos* → *Nueva solicitud* → elige esa carpeta y copia el enlace.
+3. Pega el enlace en `CONFIG.albumUrl` (en `assets/js/main.js`). El QR y el enlace «Si no puedes escanear el QR, haz clic aquí para subir tus fotos» se actualizan solos.
 
-**Recomendación: Google Fotos**, porque permite que cada invitado corrija lo que subió.
-
-1. [photos.google.com](https://photos.google.com) → *Nuevo álbum* → "Boda Cris & Angui".
-2. *Compartir* → activa **Colaborar** y **Compartir enlace**.
-3. Copia el enlace (`https://photos.app.goo.gl/...`) en `CONFIG.albumUrl`.
-4. Después de la boda, si quieres que no suban más fotos, desactiva **Colaborar** (las fotos ya subidas se quedan). **No** desactives "Compartir enlace": eso borra las fotos de los invitados.
-
-Para que nadie entre antes de tiempo, la web solo muestra el QR y el enlace desde `CONFIG.albumDesde` (por defecto, el día de la boda). Ojo: si imprimes el QR para las mesas, quien lo tenga podrá entrar desde ese momento.
-
-Si prefieres que **solo los novios** vean las fotos, usa Dropbox: [dropbox.com](https://www.dropbox.com) → *Solicitar archivos* → *Nueva solicitud* y pega el enlace en `CONFIG.albumUrl`.
+Mientras `albumUrl` diga `PEGA_AQUI_EL_ENLACE_DE_DROPBOX`, la web muestra «El enlace del álbum estará listo muy pronto». La web solo muestra el QR desde `CONFIG.albumDesde` (por defecto, el día de la boda; pon `""` para mostrarlo siempre).
 
 El QR se genera **en el navegador** con `assets/js/qrcode.js`. Es estático: el enlace va dentro del dibujo y no caduca. **«Descargar QR»** da un PNG de 1200×1200 px para imprimir.
 

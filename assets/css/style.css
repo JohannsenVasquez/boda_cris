@@ -357,6 +357,7 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
   --arena:     light-dark(#f3eadb, #231e18);
   --orn:       light-dark(#a88a55, #c9a96e);  /* color de adornos */
   --frame:     light-dark(#d8c7a6, #5b5040);  /* línea interior de tarjetas */
+  --rubor:     light-dark(#f6ebe6, #2a201f);  /* rosa empolvado muy suave */
 }
 
 /* --- Fondos por sección (se notan los cambios al bajar) --- */
@@ -367,14 +368,17 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 #mesas      { background: var(--bg); }
 #canciones  { background: var(--sage-soft); }
 #fotos      { background: var(--arena); }
-#regalos    { background: var(--bg); }
+#hospedaje  { background: var(--bg); }
+#confirmados { background: var(--bg); }
+#dedicatorias { background: var(--rubor); }
 #faq        { background: var(--sage-soft); }
 #vestimenta { background: var(--deep); color: var(--deep-ink); --orn: #d9c08e; --gold: #e2c98f; }
 
 /* Borde superior ondulado en cada cambio de fondo */
 .band:not(.hero):not(.admin) { position: relative; }
 #galeria::before, #lugar::before, #rsvp::before, #canciones::before, #fotos::before,
-#faq::before, #vestimenta::before, #horario::before, #mesas::before, #regalos::before {
+#faq::before, #vestimenta::before, #horario::before, #mesas::before, #hospedaje::before,
+#confirmados::before, #dedicatorias::before {
   content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 18px; pointer-events: none;
   background: inherit;
   -webkit-mask: radial-gradient(12px 10px at 12px 0, #0000 98%, #000) -12px 0 / 24px 18px repeat-x;
@@ -406,7 +410,7 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 #rsvp .lead strong { color: #fff; }
 
 /* --- Tarjetas con marco doble (como una invitación impresa) --- */
-.marco, .venue-card, .gift, .qr-card, #rsvp .form, #rsvp .form-done, .mesas-grid .mesa, .faq {
+.marco, .venue-card, .hotel, .qr-card, #rsvp .form, #rsvp .form-done, .mesas-grid .mesa, .faq {
   background: var(--card); color: var(--ink); border-radius: 6px;
   box-shadow: 0 14px 34px -24px rgb(30 40 32 / .6), inset 0 0 0 8px var(--card), inset 0 0 0 9px var(--frame);
 }
@@ -621,3 +625,116 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 @media (max-width: 600px) {
   #horario .rama { width: 78px; height: 78px; opacity: .55; }
 }
+
+/* =================================================================
+   NUEVAS SECCIONES: hoteles, invitación, confirmados, dedicatorias
+   ================================================================= */
+
+/* --- ¿Dónde alojarse? --- */
+.hoteles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; margin-top: 30px; }
+.hotel { padding: 28px 26px 24px; display: flex; flex-direction: column; gap: 6px; }
+.hotel-ic { width: 46px; height: 46px; padding: 10px; border-radius: 50%; color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.hotel h3 { font-size: 1.45rem; color: var(--sage); margin: 8px 0 0; }
+.hotel .ciudad { font: italic 500 1.05rem var(--serif); color: var(--gold); margin: 0; }
+.hotel .dir { display: flex; gap: 6px; align-items: flex-start; font-size: .92rem; color: var(--muted); margin: 4px 0 0; }
+.hotel .dir svg { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--sage); }
+.hotel p.txt { font-size: .95rem; margin: 4px 0 0; }
+.hotel .acciones-hotel { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.hoteles-nota { margin-top: 26px; text-align: center; }
+
+/* --- Aviso de invitación (dentro del RSVP, fondo oscuro) --- */
+.inv-banner {
+  display: flex; gap: 14px; align-items: center; margin-top: 24px; padding: 16px 20px;
+  border: 1px solid rgb(217 192 142 / .55); border-radius: 6px; background: rgb(255 255 255 / .06);
+}
+.inv-banner p { margin: 0; display: grid; gap: 2px; }
+.inv-banner .inv-tipo { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #d9c08e; }
+.inv-banner strong { font: 600 1.35rem/1.15 var(--serif); color: #fff; }
+.inv-banner .small { color: rgb(244 241 232 / .8); }
+.inv-ic { flex: none; width: 44px; height: 44px; color: #d9c08e; }
+
+/* --- Firma del mensaje: iconos para elegir --- */
+.iconos { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.iconos legend { margin-bottom: 8px; }
+.iconos label { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .82rem; font-weight: 400; transition: border-color .2s, background .2s; }
+.iconos input { position: absolute; opacity: 0; pointer-events: none; }
+.iconos svg { width: 30px; height: 30px; color: var(--sage); }
+.iconos label:has(input:checked) { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); box-shadow: 0 0 0 1px var(--gold); }
+.iconos label:has(input:focus-visible) { outline: 2px solid var(--sage); outline-offset: 2px; }
+.form .check { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-top: 10px; }
+.check input { width: 18px; height: 18px; accent-color: var(--sage); }
+
+/* --- Lista de confirmados --- */
+#confirmados .search { margin-inline: auto; }
+.lista-leyenda { display: flex; justify-content: center; gap: 22px; margin-top: 18px; font-size: .9rem; color: var(--muted); }
+.lista-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.lista-leyenda svg { width: 20px; height: 20px; }
+.lista-leyenda .ind svg { color: var(--sage); }
+.lista-leyenda .fam svg { color: var(--gold); }
+.lista-conf { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.lista-conf li {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); animation: aparecer .5s var(--ease) both;
+}
+.lista-conf .ico { flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 50%; }
+.lista-conf .individual .ico { color: var(--sage); background: color-mix(in srgb, var(--sage) 13%, transparent); }
+.lista-conf .familia { border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); background: linear-gradient(120deg, var(--card), color-mix(in srgb, var(--gold) 8%, var(--card))); }
+.lista-conf .familia .ico { color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, transparent); }
+.lista-conf .quien { display: grid; line-height: 1.25; }
+.lista-conf .quien b { font-weight: 500; }
+.lista-conf .quien small { font-size: .8rem; color: var(--muted); }
+.lista-conf .miembros { margin-left: auto; flex: none; font: 600 .8rem var(--sans); color: var(--gold); border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.lista-conf li.hit { box-shadow: 0 0 0 2px var(--gold); }
+.lista-falta { margin-top: 34px; text-align: center; padding: 26px 20px; border-top: 1px dashed var(--frame); }
+.lista-falta p { font: italic 500 1.35rem var(--serif); color: var(--sage); margin-bottom: .6em; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
+
+/* --- Dedicatorias --- */
+.dedicatorias { columns: 3 280px; column-gap: 18px; margin-top: 30px; }
+.dedicatoria {
+  break-inside: avoid; margin: 0 0 18px; padding: 26px 24px 20px; position: relative;
+  background: var(--card); border-radius: 6px;
+  box-shadow: 0 14px 30px -24px rgb(60 30 30 / .6), inset 0 0 0 7px var(--card), inset 0 0 0 8px color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.dedicatoria .ico { width: 44px; height: 44px; padding: 9px; border-radius: 50%; color: var(--gold); background: var(--rubor); display: block; margin: 0 auto 10px; }
+.dedicatoria blockquote { margin: 0; font: italic 500 1.2rem/1.45 var(--serif); text-align: center; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.dedicatoria blockquote::before { content: "“"; display: block; font: 400 2.6rem/0.6 var(--serif); color: var(--orn); margin-bottom: 8px; }
+.dedicatoria small { display: block; margin-top: 10px; text-align: center; font-size: .78rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+/* --- Fotos: enlace directo bajo el QR --- */
+.qr-link { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 260px; margin: 12px auto 14px; color: var(--sage); font-weight: 500; font-size: .95rem; line-height: 1.35; text-align: center; }
+.qr-link svg { flex: none; width: 20px; height: 20px; }
+
+/* --- FAQ: cierre emotivo --- */
+.faq-cierre { margin: 28px auto 0; max-width: 560px; text-align: center; font: italic 500 1.3rem/1.45 var(--serif); color: var(--sage); }
+
+/* --- Navegación: enlace al panel (solo administradores) --- */
+.nav-admin { color: var(--gold) !important; font-weight: 500; }
+
+/* --- Panel de Novios: invitaciones y mensajes --- */
+.fila-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.inv-form { max-width: 640px; margin: 16px 0; }
+.inv-list, .admin-msgs { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+.inv-list li, .admin-msgs li { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.inv-top, .msg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.inv-top b, .msg-top b { font-size: 1.05rem; }
+.etq { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; border: 1px solid currentColor; }
+.etq.fam { color: var(--gold); }
+.etq.ind { color: var(--sage); }
+.etq.ok { color: #2f7a4b; }
+.etq.pend { color: var(--muted); }
+.inv-url { font: 400 .82rem/1.4 ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere; }
+.inv-acc { display: flex; flex-wrap: wrap; gap: 8px; }
+.inv-acc .btn { min-height: 36px; padding: 6px 14px; font-size: .85rem; }
+.admin-msgs .ico { width: 26px; height: 26px; color: var(--gold); }
+.admin-msgs p { margin: 0; white-space: pre-line; }
+.stat.total { background: var(--deep); color: var(--deep-ink); border-color: var(--deep); }
+.stat.total b { color: #e2c98f; }
+.stat.total span { color: rgb(244 241 232 / .8); }
+
+@media (max-width: 600px) {
+  .lista-conf li { border-radius: 14px; }
+  .dedicatoria blockquote { font-size: 1.12rem; }
+  .hotel { padding: 26px 22px 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .lista-conf li { animation: none; } }
