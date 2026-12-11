@@ -96,7 +96,7 @@ async function iniciar() {
       throw e;
     }
   }
-  $$("[data-logout]").forEach((b) => b.addEventListener("click", () => A.signOut(auth)));
+  $$("[data-logout]").forEach((b) => b.addEventListener("click", () => { B.olvidarRsvp(); A.signOut(auth); }));
 
   /* ==============================================================
      1. CONFIRMACIÓN DE ASISTENCIA
@@ -105,6 +105,7 @@ async function iniciar() {
   const authBar = $("[data-auth-bar]"), authText = $("[data-auth-text]"), authHint = $("[data-auth-hint]");
   const btnEnviar = $("[data-rsvp-submit]");
   let miConfirmacion = null;
+  let enviando = false; // evita mostrar la tarjeta sin animación mientras se guarda una respuesta nueva
 
   function rellenar(c) {
     form.nombre.value = c.nombre || "";
@@ -114,13 +115,8 @@ async function iniciar() {
     form.mensaje.value = c.mensaje || "";
     B.ajustarFormulario();
   }
-  function mostrarHecho(c, recien) {
-    $("[data-done-text]", done).textContent = recien
-      ? `¡Gracias, ${c.nombre}! Guardamos tu respuesta con el correo ${c.email}. Puedes cambiarla cuando quieras.`
-      : `Ya confirmaste como ${c.nombre} (${c.asistencia === "Sí" ? "asistirás" : "no podrás asistir"}). Puedes cambiar tu respuesta cuando quieras.`;
-    $("[data-edit-rsvp]", done).hidden = false;
-    form.hidden = true; done.hidden = false;
-  }
+  // La tarjeta animada vive en main.js; aquí solo decidimos si se anima (respuesta nueva) o no (al volver)
+  const mostrarHecho = (c, recien) => B.mostrarExito(c, { animar: recien });
   $("[data-edit-rsvp]", done).addEventListener("click", () => { done.hidden = true; form.hidden = false; form.nombre.focus(); });
 
   form.addEventListener("submit", async (e) => {
@@ -131,7 +127,8 @@ async function iniciar() {
     }
     err.hidden = true;
     let user = auth.currentUser;
-    if (!user) { try { user = await entrar(err); } catch { return; } }
+    enviando = true;
+    if (!user) { try { user = await entrar(err); } catch { enviando = false; return; } }
     const vienes = v.asistencia === "Sí";
     const datos = {
       email: user.email,
@@ -151,11 +148,11 @@ async function iniciar() {
       await F.setDoc(F.doc(db, "confirmaciones", user.uid), datos, { merge: true });
       miConfirmacion = { ...miConfirmacion, ...datos };
       mostrarHecho(miConfirmacion, true);
-      B.mostrarConfirmacion(miConfirmacion);
     } catch (e2) {
       console.error(e2);
       err.textContent = "No pudimos guardar tu respuesta. Inténtalo de nuevo en un momento."; err.hidden = false;
     } finally {
+      enviando = false;
       btnEnviar.disabled = false; btnEnviar.textContent = "Enviar confirmación";
     }
   });
@@ -163,11 +160,15 @@ async function iniciar() {
   async function alCambiarSesionInvitado(user) {
     authBar.hidden = !user; authHint.hidden = Boolean(user);
     miConfirmacion = null;
-    if (!user) { done.hidden = true; form.hidden = false; form.reset(); B.ajustarFormulario(); return; }
+    if (!user) {
+      // Si ya confirmó en este navegador, se queda su tarjeta; si no, el formulario vacío
+      if (!B.store.get("boda-rsvp", null)) { done.hidden = true; form.hidden = false; form.reset(); B.ajustarFormulario(); }
+      return;
+    }
     authText.textContent = `Confirmando como ${user.email}`;
     try {
       const snap = await F.getDoc(F.doc(db, "confirmaciones", user.uid));
-      if (snap.exists()) { miConfirmacion = snap.data(); rellenar(miConfirmacion); mostrarHecho(miConfirmacion, false); }
+      if (snap.exists() && !enviando) { miConfirmacion = snap.data(); rellenar(miConfirmacion); mostrarHecho(miConfirmacion, false); }
       else if (!form.nombre.value) form.nombre.value = user.displayName || "";
     } catch (e) { console.error(e); }
   }

@@ -495,3 +495,129 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 
 /* Pie un tono más oscuro que la sección de vestimenta */
 .footer { background: #1f2b22; }
+
+/* ==============================================================
+   TARJETA DE CONFIRMACIÓN ANIMADA
+   ============================================================== */
+#rsvp .exito {
+  position: relative; overflow: hidden; isolation: isolate; text-align: center;
+  margin-top: 28px; padding: clamp(36px, 7vw, 60px) clamp(20px, 5vw, 52px) clamp(28px, 5vw, 40px);
+  border-radius: 10px; color: #4a3f3a;
+  background: linear-gradient(160deg, #fcf8f0 0%, #f9eee7 55%, #f2dcd5 100%);
+  box-shadow: 0 24px 60px -28px rgb(0 0 0 / .55), inset 0 0 0 9px rgb(255 255 255 / .55), inset 0 0 0 10px #dcc196;
+}
+#rsvp .exito.anim { animation: exito-entrada .9s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes exito-entrada { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+.exito-corazon { width: 76px; height: 76px; display: block; margin: 0 auto 6px; overflow: visible; }
+.exito-corazon path { fill: #c9a35f; stroke: #b08a48; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.exito.anim .exito-corazon path { fill: transparent; animation: exito-trazo 1.3s .35s ease-out both, exito-relleno .6s 1.5s ease forwards; }
+@keyframes exito-trazo { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes exito-relleno { to { fill: #c9a35f; } }
+.exito.anim .exito-corazon { animation: exito-latido 1.2s 2.1s ease-in-out 2; }
+@keyframes exito-latido { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.12); } 60% { transform: scale(.97); } }
+
+.exito-nombre { margin: .25em 0 .35em; }
+.exito-nombre span {
+  font: italic 600 clamp(2rem, 7.5vw, 3rem)/1.15 "Playfair Display", "Cormorant Garamond", serif;
+  background: linear-gradient(100deg, #94702f 0%, #a8843f 38%, #f6e2a6 50%, #a8843f 62%, #94702f 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.exito.anim .exito-nombre span, .exito .exito-nombre span { animation: exito-brillo 3.6s 1s ease-in-out infinite; }
+@keyframes exito-brillo { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
+
+.exito-msg { font: 400 1.08rem/1.6 var(--sans); color: #5b4f49; max-width: 42ch; margin: 0 auto 1.2em; }
+.exito-resumen { list-style: none; padding: 14px 0; margin: 0 auto 18px; max-width: 360px; border-block: 1px solid rgb(176 138 72 / .35); font-size: .95rem; }
+.exito-resumen li { display: flex; justify-content: space-between; gap: 14px; padding: 3px 0; text-align: right; }
+.exito-resumen span { color: #8a7a6f; text-align: left; }
+.exito-resumen strong { font-weight: 500; overflow-wrap: anywhere; }
+.exito .btn-row { margin: 0 0 12px; }
+.exito .small { color: #7d7069; }
+.exito-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; margin-top: 8px; }
+.link-fino {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 .95rem var(--sans); color: #8b6a35; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+.link-fino:hover { color: #5e4620; }
+
+.exito-particulas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.exito-particulas span {
+  position: absolute; bottom: -24px; left: var(--x); width: var(--s); height: var(--s); opacity: 0;
+  background: #d6b26a;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1a5 5 0 0 1 10 1c0 3.5-3 7-10 13z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15 2 11.5 2 8a5 5 0 0 1 10-1a5 5 0 0 1 10 1c0 3.5-3 7-10 13z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: exito-flotar var(--d) var(--t) ease-in infinite;
+}
+@keyframes exito-flotar {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  15% { opacity: .75; }
+  100% { opacity: 0; transform: translateY(-380px) translateX(12px) rotate(var(--r)); }
+}
+
+/* ==============================================================
+   DETALLES DE BODA: portada, cuenta regresiva y pie
+   ============================================================== */
+/* Marco fino dentro de la portada, como una invitación */
+.hero::before { content: ""; position: absolute; inset: 72px clamp(10px, 2.5vw, 22px) clamp(10px, 2.5vw, 22px); border: 1px solid rgb(255 255 255 / .45); z-index: 0; pointer-events: none; }
+.hero-inner { position: relative; z-index: 1; }
+.hero::after { background: radial-gradient(ellipse at center, rgb(20 28 22 / .25) 0%, rgb(20 28 22 / .62) 75%), linear-gradient(180deg, rgb(20 28 22 / .2), rgb(20 28 22 / .55)); }
+.hero-pre { display: flex; align-items: center; justify-content: center; gap: 14px; letter-spacing: .02em; }
+.hero-pre::before, .hero-pre::after { content: ""; width: 42px; height: 1px; background: rgb(255 255 255 / .7); }
+.hero-names { font-family: "Great Vibes", "Cormorant Garamond", cursive; font-weight: 400; font-size: clamp(3.6rem, 16vw, 7.5rem); line-height: .95; text-shadow: 0 2px 24px rgb(0 0 0 / .25); }
+.hero-names .amp { font-family: var(--serif); font-size: .42em; margin: .05em 0 .1em; }
+.hero-date { font: 500 clamp(1.05rem, 3.6vw, 1.3rem) var(--serif); letter-spacing: .06em; }
+.countdown div { border-radius: 8px; border-color: rgb(255 255 255 / .4); background: rgb(255 255 255 / .1); }
+.countdown b { font-family: "Playfair Display", var(--serif); font-weight: 500; }
+.scroll-hint { position: absolute; left: 50%; bottom: clamp(22px, 4vw, 40px); z-index: 1; width: 26px; height: 40px; margin-left: -13px; border: 1.5px solid rgb(255 255 255 / .7); border-radius: 14px; }
+.scroll-hint::after { content: ""; position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: scroll-hint 1.8s ease-in-out infinite; }
+@keyframes scroll-hint { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+.nav-logo { font-family: "Great Vibes", var(--serif); font-weight: 400; font-size: 1.9rem; }
+.big-number { font-family: "Playfair Display", var(--serif); font-weight: 400; }
+.kicker { font-family: "Great Vibes", var(--serif); font-style: normal; font-size: 2rem; }
+.footer-names { font-family: "Great Vibes", var(--serif); font-weight: 400; font-size: clamp(2.6rem, 9vw, 3.4rem); color: #e8d3a3; }
+.footer-names::after { content: "♥"; display: block; font: 400 1rem var(--sans); color: #c9a96e; margin-top: .2em; }
+
+/* ==============================================================
+   AJUSTES PARA CELULAR
+   ============================================================== */
+@media (max-width: 600px) {
+  .band { padding: 64px 18px; }
+  .hero { padding: 88px 22px 86px; }
+  .hero-pre::before, .hero-pre::after { width: 26px; }
+  .countdown { gap: 6px; }
+  .countdown div { padding: 10px 2px; }
+  .countdown span { font-size: .72rem; }
+  .story { gap: 40px; }
+  .story-photo { margin: 0 14px 0 0; }
+  .parents-grid { gap: 22px 14px; }
+  .parent h4 { font-size: 1.05rem; }
+  .gallery { grid-auto-rows: 130px; gap: 8px; }
+  .g { border-width: 3px; }
+  .venue-card { padding: 30px 22px; }
+  .map iframe { aspect-ratio: 1 / 1; }
+  #rsvp .form { padding: 26px 20px; }
+  .form .btn, .form-inline .btn { width: 100%; justify-self: stretch; }
+  .qr-wrap { text-align: left; }
+  .qr-card { width: 100%; max-width: 320px; }
+  .faq summary { font-size: 1.15rem; }
+  .titulo::after { width: 150px; }
+  .esquina { width: 80px; height: 80px; opacity: .35; }
+  .footer { padding: 56px 18px 34px; }
+}
+@media (max-width: 380px) {
+  .hero-names { font-size: 3.3rem; }
+  .countdown b { font-size: 1.5rem; }
+  .itin p { font-size: .9rem; }
+  .hora time { font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exito-particulas { display: none; }
+  .exito-nombre span { animation: none !important; background-position: 50% 0; }
+  .scroll-hint::after { animation: none; }
+}
+
+/* Celular: ramas del itinerario más pequeñas para que no tapen el título */
+@media (max-width: 600px) {
+  #horario .rama { width: 78px; height: 78px; opacity: .55; }
+}

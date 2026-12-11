@@ -256,35 +256,68 @@ const CONFIG = {
   const mailto = (asunto, cuerpo) =>
     `mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 
-  /* ---------- Ventana "¡Confirmación recibida!" ---------- */
-  const modal = $("[data-modal]");
-  let focoPrevio = null;
-  function mostrarConfirmacion(c, enviadoPorCorreo = false) {
+  /* ---------- Tarjeta "¡Gracias, nombre!" (reemplaza al formulario) ----------
+     Decisiones de animación:
+     · Entrada: opacidad + escala de 0.85 a 1 con una curva tipo "spring"
+       (cubic-bezier(.34,1.56,.64,1) se pasa un poco de 1 y vuelve: se siente viva sin rebotar de más).
+     · Corazón: se dibuja con stroke-dashoffset (pathLength=1 permite animar de 1 a 0 sin medir el trazo)
+       y después se rellena de dorado.
+     · Partículas: 8 corazones como máximo, con tamaños, retrasos y recorridos distintos para que no
+       se vean en fila; son decorativos (aria-hidden) y se omiten si el usuario pide menos movimiento.
+     · Brillo dorado: un degradado que recorre el nombre (background-clip: text).
+     La respuesta se guarda en localStorage para que al recargar se vea la tarjeta y no el formulario. */
+  const rsvpForm = $("#rsvp-form"), tarjeta = $("#rsvp-done");
+  const menosMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function mostrarExito(c, { animar = true, porCorreo = false } = {}) {
     const vienes = c.asistencia === "Sí";
-    $("[data-modal-title]").textContent = vienes ? "¡Confirmación recibida!" : "Respuesta recibida";
-    $("[data-modal-text]").textContent = vienes
-      ? `Gracias, ${c.nombre}. Te esperamos el ${datos.fechaLarga.toLowerCase()} en ${CONFIG.lugarNombre}.`
-      : `Gracias por avisarnos, ${c.nombre}. Te vamos a extrañar.`;
-    if (enviadoPorCorreo) $("[data-modal-text]").textContent += " Falta un paso: envíanos tu respuesta por correo con el botón de abajo.";
-    const filas = [["Asistencia", vienes ? "Sí asistiré" : "No podré asistir"]];
+    const primerNombre = String(c.nombre || "").trim().split(/\s+/)[0] || "";
+    $("[data-exito-nombre]", tarjeta).textContent = primerNombre ? `¡Gracias, ${primerNombre}!` : "¡Gracias!";
+    let msg = vienes
+      ? `¡Nos hace muy felices contar contigo! Te esperamos el ${datos.fechaLarga.toLowerCase()} a las ${datos.horaCeremonia} en ${CONFIG.lugarNombre}.`
+      : "Te vamos a extrañar, pero agradecemos mucho tu respuesta.";
+    if (porCorreo) msg += " Falta un paso: envíanos tu respuesta por correo con el botón de abajo.";
+    $("[data-done-text]", tarjeta).textContent = msg;
+
+    const filas = [["Asistencia", vienes ? "Sí, asistiré" : "No podré asistir"]];
     if (vienes) filas.push(["Acompañantes", String(c.acompanantes || 0)]);
     const nombres = String(c.nombresAcompanantes || "").split("\n").map((x) => x.trim()).filter(Boolean);
     if (vienes && nombres.length) filas.push(["Con", nombres.join(", ")]);
     if (c.email) filas.push(["Correo", c.email]);
-    $("[data-modal-list]").replaceChildren(...filas.map(([k, v]) => {
+    $("[data-exito-resumen]", tarjeta).replaceChildren(...filas.map(([k, v]) => {
       const li = document.createElement("li");
-      li.append(Object.assign(document.createElement("span"), { textContent: k }), Object.assign(document.createElement("span"), { textContent: v }));
+      li.append(Object.assign(document.createElement("span"), { textContent: k }), Object.assign(document.createElement("strong"), { textContent: v }));
       return li;
     }));
-    focoPrevio = document.activeElement;
-    modal.hidden = false;
-    $("[data-modal-close]").focus();
+
+    // Si la tarjeta se acaba de animar (respuesta recién enviada), no la reiniciamos al recargar datos
+    if (!animar && !tarjeta.hidden && tarjeta.classList.contains("anim")) return;
+    // Partículas: se regeneran en cada confirmación nueva
+    const capa = $(".exito-particulas", tarjeta);
+    capa.replaceChildren();
+    if (animar && !menosMovimiento) {
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement("span");
+        s.style.cssText = `--x:${8 + i * 11 + Math.random() * 6}%;--s:${8 + Math.random() * 9}px;--t:${(Math.random() * 2.4).toFixed(2)}s;--d:${(4.5 + Math.random() * 3).toFixed(2)}s;--r:${Math.round(Math.random() * 60 - 30)}deg`;
+        capa.append(s);
+      }
+    }
+    rsvpForm.hidden = true;
+    tarjeta.hidden = false;
+    tarjeta.classList.remove("anim");
+    if (animar) { void tarjeta.offsetWidth; tarjeta.classList.add("anim"); }
+    store.set("boda-rsvp", { nombre: c.nombre, asistencia: c.asistencia, acompanantes: c.acompanantes || 0, nombresAcompanantes: c.nombresAcompanantes || "", email: c.email || "" });
+    if (animar) tarjeta.scrollIntoView({ behavior: menosMovimiento ? "auto" : "smooth", block: "center" });
   }
-  const cerrarModal = () => { modal.hidden = true; focoPrevio?.focus?.(); };
-  $("[data-modal-close]").addEventListener("click", cerrarModal);
-  modal.addEventListener("click", (e) => { if (e.target === modal) cerrarModal(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) cerrarModal(); });
-  window.boda.mostrarConfirmacion = mostrarConfirmacion;
+  function volverAlFormulario() {
+    tarjeta.hidden = true; rsvpForm.hidden = false; rsvpForm.nombre.focus();
+  }
+  window.boda.mostrarExito = mostrarExito;
+  window.boda.olvidarRsvp = () => { try { localStorage.removeItem("boda-rsvp"); } catch { /* nada */ } };
+  // Sin Firebase, el botón "Cambiar mi respuesta" lo maneja este archivo (con Firebase, datos.js)
+  if (!usaFirebase) $("[data-edit-rsvp]", tarjeta).addEventListener("click", volverAlFormulario);
+  // Al recargar: si ya confirmó en este navegador, mostramos su tarjeta (sin animar)
+  const guardado = store.get("boda-rsvp", null);
+  if (guardado && guardado.nombre) mostrarExito(guardado, { animar: false });
 
   /* ---------- 6. RSVP ---------- */
   const rsvp = $("#rsvp-form"), done = $("#rsvp-done"), err = $(".form-error", rsvp), ifYes = $(".if-yes", rsvp);
@@ -323,7 +356,7 @@ const CONFIG = {
       try {
         await enviarGoogleForm(CONFIG.rsvp.googleFormAction, CONFIG.rsvp.campos, v);
         $("[data-done-text]", done).textContent = "Hemos recibido tu respuesta. ¡Nos hace mucha ilusión!";
-        $(".btn-row", done).hidden = true;
+        $$("[data-mail-row]", done).forEach((x) => (x.hidden = true));
       } catch {
         $("[data-done-text]", done).textContent = "No pudimos enviarla automáticamente. Envíanosla por correo:";
       }
@@ -332,9 +365,7 @@ const CONFIG = {
     }
     $("[data-mail]", done).href = mailto(`RSVP boda · ${v.nombre.trim()}`, resumen);
     $("[data-copy]", done).onclick = () => copy(resumen);
-    rsvp.hidden = true;
-    done.hidden = false;
-    mostrarConfirmacion({ ...v, nombre: v.nombre.trim() }, CONFIG.rsvp.modo !== "googleForm");
+    mostrarExito({ ...v, nombre: v.nombre.trim() }, { porCorreo: CONFIG.rsvp.modo !== "googleForm" });
   });
 
   /* ---------- 3.3. Canciones sugeridas ---------- */
@@ -424,7 +455,7 @@ const CONFIG = {
   if ("IntersectionObserver" in window) {
     const revealObs = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); revealObs.unobserve(en.target); } });
-    }, { threshold: 0.12 });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     $$(".band .wrap").forEach((el) => { el.classList.add("reveal"); revealObs.observe(el); });
   }
 }
