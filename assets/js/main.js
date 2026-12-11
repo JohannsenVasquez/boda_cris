@@ -32,7 +32,7 @@ const CONFIG = {
   // --- Álbum compartido para el QR y el enlace "haz clic aquí" ---
   // 👉 Cuando crees el álbum en Dropbox ("Solicitar archivos"), pega aquí su enlace.
   //    Mientras diga PEGA_AQUI..., la web muestra "El enlace estará listo muy pronto".
-  albumUrl: "https://drive.google.com/drive/folders/1aIpVftwf5WWW3bFqtX5m_ROxmuQoHYUr",
+  albumUrl: "https://drive.google.com/drive/folders/1pEmySgjO3Qanzv9XjmZ5xUM28XTB0g0h",
   // Desde cuándo se muestra el QR en la web. "" = siempre visible.
   albumDesde: "2027-02-22T00:00:00-05:00",
 
