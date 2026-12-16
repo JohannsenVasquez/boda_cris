@@ -797,3 +797,7 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
   .ani { width: 20px; height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .ani, .burbuja { animation: none; } }
+
+/* Padrinos: dos fotos centradas, mismo estilo que los padres */
+.padrinos { margin-top: clamp(40px, 6vw, 72px); }
+.padrinos .parents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; margin-inline: auto; }

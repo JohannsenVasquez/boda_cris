@@ -15,6 +15,7 @@ Las fotos actuales son marcadores: cada una lleva escrito su nombre de archivo y
 | `portada.jpg` | Fondo de la portada | **1920 × 1280** (mínimo 1600 de ancho) | Horizontal 3:2 | Deja las caras en el centro: en el celular se recortan los lados |
 | `novios.jpg` | Nuestra historia | **1200 × 1500** | Vertical 4:5 | La parte de arriba se redondea en arco |
 | `padre-novio.jpg`, `madre-novio.jpg`, `padre-novia.jpg`, `madre-novia.jpg` | Fotos de los padres | **600 × 600** | Cuadrada | Se muestran en círculo: cara centrada, sin mucho fondo |
+| `padrino.jpg`, `madrina.jpg` | Fotos de los padrinos (ahora tienen la inicial) | **600 × 600** | Cuadrada | Igual que las de los padres |
 | `galeria-01.jpg` … `galeria-06.jpg` | Galería | **1600 px por el lado más largo** | Cualquiera | 01 y 03 ocupan dos filas: usa fotos verticales (1200 × 1600) |
 | `compartir.jpg` | Vista previa al enviar el enlace por WhatsApp | **1200 × 630** | Horizontal | Pon los nombres y la fecha |
 
