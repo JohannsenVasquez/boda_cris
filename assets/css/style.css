@@ -918,3 +918,7 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
   .car-slide.n-4 .car-foto:first-child { grid-column: 1 / -1; grid-row: auto; }
   .car-flecha { width: 36px; height: 36px; }
 }
+
+/* Nuestra historia: "Con amor," justo encima de la firma */
+.story-text .con-amor { margin: 1.4em 0 0; font: italic 500 1.15rem var(--serif); color: var(--muted); }
+.story-text .con-amor + .sign { margin-top: .1em; }
