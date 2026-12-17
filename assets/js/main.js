@@ -63,9 +63,6 @@ const CONFIG = {
     { archivo: "16.jpeg", texto: "Cumpleaños" },
     { archivo: "17.jpeg", texto: "Con alegría" },
     { archivo: "18.jpeg", texto: "En el campo", completa: true },
-    { archivo: "papás_novia.jpeg", texto: "Los papás de Angie", completa: true },
-    { archivo: "padre-novio.jpg", texto: "Atilano, papá de Cris", completa: true },
-    { archivo: "madre-novio.jpg", texto: "Martha, mamá de Cris", completa: true },
   ],
 
   // --- Firebase: guarda confirmaciones, mesas y el panel privado ---
