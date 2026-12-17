@@ -801,3 +801,68 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
 /* Padrinos: dos fotos centradas, mismo estilo que los padres */
 .padrinos { margin-top: clamp(40px, 6vw, 72px); }
 .padrinos .parents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 520px; margin-inline: auto; }
+
+/* =================================================================
+   GALERÍA EN CARRUSEL
+   ================================================================= */
+.carrusel { margin: 28px auto 0; max-width: 980px; outline: none; }
+.car-marco {
+  position: relative; overflow: hidden; border-radius: 14px; background: #1f2b22;
+  /* Alto controlado: 4:5 en celular, 3:2 en pantallas anchas, nunca más del 72 % de la pantalla */
+  aspect-ratio: 4 / 5; max-height: 72vh; width: 100%;
+  border: 6px solid var(--card); box-shadow: 0 22px 44px -30px rgb(30 40 32 / .75);
+  touch-action: pan-y; user-select: none; cursor: grab;
+}
+@media (min-width: 700px) { .car-marco { aspect-ratio: 3 / 2; } }
+.car-pista { list-style: none; margin: 0; padding: 0; height: 100%; display: flex; transition: transform .8s cubic-bezier(.22, .8, .24, 1); }
+.car-pista.arrastre { transition: none; cursor: grabbing; }
+.car-slide { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
+.car-slide img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; pointer-events: none; }
+/* Fotos "completas": se ven enteras sobre un fondo difuminado de la misma foto */
+.car-slide.completa img { object-fit: contain; }
+.car-slide.completa::before {
+  content: ""; position: absolute; inset: -30px; background: var(--fondo, #2f4034) center / cover;
+  filter: blur(22px) brightness(.75) saturate(1.1);
+}
+/* Efecto suave de acercamiento en la foto activa */
+.car-slide.activa img { animation: car-zoom 9s ease-out both; }
+@keyframes car-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+
+.car-flecha {
+  position: absolute; z-index: 2; top: 50%; translate: 0 -50%; width: 46px; height: 46px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer; color: #26302a;
+  background: rgb(255 255 255 / .82); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -8px rgb(0 0 0 / .5);
+  transition: background .2s, transform .2s;
+}
+.car-flecha:hover { background: #fff; transform: scale(1.06); }
+.car-flecha svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.car-prev { left: 12px; }
+.car-next { right: 12px; }
+.car-contador {
+  position: absolute; z-index: 2; right: 12px; bottom: 14px; padding: 3px 10px; border-radius: 999px;
+  font: 500 .78rem var(--sans); color: #fff; background: rgb(20 28 22 / .55); letter-spacing: .04em;
+}
+.car-progreso { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(255 255 255 / .18); }
+.car-progreso i { display: block; height: 100%; background: #e2c98f; transform: scaleX(0); transform-origin: left; }
+.car-texto { margin: 14px 0 6px; min-height: 1.5em; text-align: center; font: italic 500 1.25rem var(--serif); color: var(--sage); }
+.car-puntos {
+  display: flex; gap: 8px; justify-content: safe center; overflow-x: auto; padding: 6px 4px 10px;
+  scrollbar-width: none; max-width: 100%;
+}
+.car-puntos::-webkit-scrollbar { display: none; }
+.car-punto { flex: none; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--sage) 35%, transparent); cursor: pointer; transition: width .3s, background .3s; }
+.car-punto[aria-selected="true"] { width: 26px; background: var(--gold); }
+/* Área táctil más grande para los puntos sin agrandarlos visualmente */
+.car-punto { position: relative; }
+.car-punto::after { content: ""; position: absolute; inset: -8px -3px; }
+
+@media (max-width: 600px) {
+  .car-marco { border-width: 4px; border-radius: 10px; }
+  .car-flecha { width: 38px; height: 38px; }
+  .car-prev { left: 8px; } .car-next { right: 8px; }
+  .car-texto { font-size: 1.12rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-pista { transition: none; }
+  .car-slide.activa img { animation: none; }
+}
