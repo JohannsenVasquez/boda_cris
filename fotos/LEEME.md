@@ -16,7 +16,7 @@ Las fotos actuales son marcadores: cada una lleva escrito su nombre de archivo y
 | `novios.jpg` | Nuestra historia | **1200 × 1500** | Vertical 4:5 | La parte de arriba se redondea en arco |
 | `padre-novio.jpg`, `madre-novio.jpg`, `padre-novia.jpg`, `madre-novia.jpg` | Fotos de los padres | **600 × 600** | Cuadrada | Se muestran en círculo: cara centrada, sin mucho fondo |
 | `padrino.jpg`, `madrina.jpg` | Fotos de los padrinos (ahora tienen la inicial) | **600 × 600** | Cuadrada | Igual que las de los padres |
-| Fotos del carrusel (`galeria-0X.jpg`, `07.jpeg` … `18.jpeg`, etc.) | Galería en carrusel | **1600 px por el lado más largo** | Cualquiera | El orden y los textos están en `CONFIG.galeria` (main.js). Pon `completa: true` en las verticales para que no se recorten |
+| Fotos del carrusel (`galeria-0X.jpg`, `07.jpeg` … `18.jpeg`, etc.) | Galería en carrusel | **1600 px por el lado más largo** | Cualquiera | El orden está en `CONFIG.galeria` (main.js); se agrupan de 5 en 5 y la 1.ª de cada grupo sale grande |
 | `compartir.jpg` | Vista previa al enviar el enlace por WhatsApp | **1200 × 630** | Horizontal | Pon los nombres y la fecha |
 
 **Peso:** procura que cada foto pese **menos de 400 KB** (la portada hasta 600 KB) para que la web cargue rápido con datos móviles.

@@ -866,3 +866,55 @@ p { margin: 0 0 1em; overflow-wrap: break-word; }
   .car-pista { transition: none; }
   .car-slide.activa img { animation: none; }
 }
+
+/* =================================================================
+   CARRUSEL DE CUADROS: cada deslizamiento es una cuadrícula de fotos
+   (reemplaza el estilo de una foto por deslizamiento)
+   ================================================================= */
+.carrusel { max-width: 1080px; }
+.car-marco {
+  aspect-ratio: auto; max-height: none; height: clamp(420px, 62vw, 620px);
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: hidden;
+}
+.car-slide { display: grid; gap: 10px; padding: 2px; overflow: visible; }
+.car-slide::before { content: none; }
+.car-foto {
+  position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; overflow: hidden; cursor: zoom-in;
+  border: 5px solid var(--card); border-radius: 8px; background: var(--line);
+  box-shadow: 0 12px 26px -20px rgb(30 40 32 / .75);
+}
+.car-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform .7s var(--ease); animation: none; }
+.car-foto:hover img { transform: scale(1.04); }
+.car-foto:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.car-slide.activa img { animation: none; }
+
+/* 5 fotos (computadora/tablet): grande a la izquierda (2 filas) + 4 en cuadrícula 2×2 */
+.car-slide.n-5 { grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.car-slide.n-5 .car-foto:first-child { grid-row: span 2; }
+.car-slide.n-5.espejo { grid-template-columns: 1fr 1fr 1.35fr; }
+.car-slide.n-5.espejo .car-foto:first-child { grid-column: 3; grid-row: 1 / span 2; }
+/* Cuadros incompletos (si el total no es múltiplo de 5) */
+.car-slide.n-4 { grid-template-columns: 1.35fr 1fr; grid-template-rows: repeat(3, 1fr); }
+.car-slide.n-4 .car-foto:first-child { grid-row: span 3; }
+.car-slide.n-3 { grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; }
+.car-slide.n-3 .car-foto:first-child { grid-row: span 2; }
+.car-slide.n-2 { grid-template-columns: 1fr 1fr; }
+.car-slide.n-1 { grid-template-columns: 1fr; }
+
+.car-flecha { top: 50%; }
+.car-progreso { bottom: 0; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--sage) 18%, transparent); }
+.car-progreso i { background: var(--gold); border-radius: 3px; }
+.car-puntos { justify-content: center; margin-top: 12px; }
+.carrusel.uno .car-flecha, .carrusel.uno .car-puntos, .carrusel.uno .car-progreso { display: none; }
+
+/* Celular: grande arriba a todo el ancho y las otras 4 en 2 columnas */
+@media (max-width: 640px) {
+  .car-marco { height: auto; aspect-ratio: 3 / 4.3; max-height: 86vh; }
+  .car-slide { gap: 6px; }
+  .car-foto { border-width: 3px; border-radius: 6px; }
+  .car-slide.n-5, .car-slide.n-5.espejo { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5fr 1fr 1fr; }
+  .car-slide.n-5 .car-foto:first-child, .car-slide.n-5.espejo .car-foto:first-child { grid-column: 1 / -1; grid-row: auto; }
+  .car-slide.n-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5fr 1fr 1fr; }
+  .car-slide.n-4 .car-foto:first-child { grid-column: 1 / -1; grid-row: auto; }
+  .car-flecha { width: 36px; height: 36px; }
+}

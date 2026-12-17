@@ -37,24 +37,24 @@ const CONFIG = {
   albumDesde: "2027-02-22T00:00:00-05:00",
 
   // --- Galería en carrusel: archivos dentro de la carpeta fotos/, en el orden en que se muestran ---
-  // texto: pie de foto (también es la descripción para lectores de pantalla).
-  // completa: true → la foto se ve ENTERA (sin recortar) sobre un fondo difuminado de ella misma.
-  //                  Úsalo en fotos verticales o en las que no quieras cortar cabezas.
-  // posicion: qué parte se conserva al recortar (por defecto "50% 35%": centro, un poco arriba).
-  carruselMs: 7000, // cambio automático cada 7 segundos
+  // Se agrupan en cuadros de "fotosPorCuadro": la 1.ª de cada grupo es la foto grande del cuadro.
+  // texto: descripción para lectores de pantalla (no se muestra en la página).
+  // posicion: qué parte de la foto se conserva al recortar (por defecto "50% 30%": centro, un poco arriba).
+  carruselMs: 7000,    // cambio automático cada 7 segundos
+  fotosPorCuadro: 5,   // fotos en cada deslizamiento
   galeria: [
-    { archivo: "galeria-01.jpg", texto: "Cris y Angie entre flores", completa: true },
+    { archivo: "galeria-01.jpg", texto: "Cris y Angie entre flores" },
     { archivo: "galeria-04.jpg", texto: "El anillo" },
-    { archivo: "galeria-03.jpg", texto: "Junto a la laguna", completa: true },
+    { archivo: "galeria-03.jpg", texto: "Junto a la laguna" },
     { archivo: "galeria-06.jpg", texto: "La pedida de mano" },
-    { archivo: "galeria-05.jpg", texto: "Nuestro baile", completa: true },
-    { archivo: "galeria-02.jpg", texto: "Un abrazo en el jardín", completa: true },
-    { archivo: "novio_niño.jpeg", texto: "Cris de pequeño", completa: true },
-    { archivo: "novia_niña.jpeg", texto: "Angie de pequeña", completa: true },
-    { archivo: "07.jpeg", texto: "Nuestros comienzos", completa: true },
-    { archivo: "08.jpeg", texto: "Siempre juntos", completa: true },
+    { archivo: "galeria-05.jpg", texto: "Nuestro baile" },
+    { archivo: "galeria-02.jpg", texto: "Un abrazo en el jardín" },
+    { archivo: "novio_niño.jpeg", texto: "Cris de pequeño" },
+    { archivo: "novia_niña.jpeg", texto: "Angie de pequeña" },
+    { archivo: "07.jpeg", texto: "Nuestros comienzos" },
+    { archivo: "08.jpeg", texto: "Siempre juntos" },
     { archivo: "09.jpeg", texto: "Momentos compartidos" },
-    { archivo: "10.jpeg", texto: "Con nuestros engreídos", completa: true },
+    { archivo: "10.jpeg", texto: "Con nuestros engreídos" },
     { archivo: "11.jpeg", texto: "Un día para recordar" },
     { archivo: "12.jpeg", texto: "Celebrando logros" },
     { archivo: "13.jpeg", texto: "De paseo" },
@@ -62,7 +62,7 @@ const CONFIG = {
     { archivo: "15.jpeg", texto: "Cumpleaños" },
     { archivo: "16.jpeg", texto: "Cumpleaños" },
     { archivo: "17.jpeg", texto: "Con alegría" },
-    { archivo: "18.jpeg", texto: "En el campo", completa: true },
+    { archivo: "18.jpeg", texto: "En el campo" },
   ],
 
   // --- Firebase: guarda confirmaciones, mesas y el panel privado ---
@@ -244,56 +244,61 @@ const CONFIG = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  /* ---------- 3. Galería en CARRUSEL (se crea desde CONFIG.galeria) ----------
-     · Avanza solo cada CONFIG.carruselMs; la barra fina de abajo muestra el tiempo.
-     · Flechas, puntos, teclado (← →) y deslizar con el dedo.
-     · Se pausa con el mouse encima, al tocarlo, cuando no está en pantalla o la pestaña está oculta,
-       y se reanuda solo. Con "reducir movimiento" activado no avanza solo.
-     · Solo la primera foto se carga de inmediato; las demás cuando les toca (y la siguiente por adelantado).
-     · Tocar la foto la abre en grande (visor). */
+  /* ---------- 3. Galería en CARRUSEL DE CUADROS (se crea desde CONFIG.galeria) ----------
+     · Las fotos se agrupan de CONFIG.fotosPorCuadro en CONFIG.fotosPorCuadro (5): cada
+       deslizamiento muestra un cuadro con una foto grande y varias pequeñas.
+       Con 20 fotos salen 4 cuadros. El lado de la foto grande se alterna en cada cuadro.
+     · Avanza solo cada CONFIG.carruselMs; flechas, puntos, teclado (← →) y deslizar con el dedo.
+     · Se pausa con el mouse encima, al tocarlo, fuera de pantalla o con la pestaña oculta.
+     · Solo se cargan las fotos del cuadro visible y de los vecinos.
+     · Tocar una foto la abre en grande (visor). */
   const menosMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ruta = (f) => "fotos/" + encodeURI(f.archivo);
   const carrusel = $("[data-carrusel]"), pista = $("[data-car-pista]"), puntosCaja = $("[data-car-puntos]");
-  const textoCar = $("[data-car-texto]"), contador = $("[data-car-contador]"), barra = $("[data-car-barra]");
+  const barra = $("[data-car-barra]");
   const lista = CONFIG.galeria;
-  const slides = lista.map((f, i) => {
+  const POR_CUADRO = CONFIG.fotosPorCuadro || 5;
+  const grupos = [];
+  for (let k = 0; k < lista.length; k += POR_CUADRO) grupos.push(lista.slice(k, k + POR_CUADRO).map((f, n) => [f, k + n]));
+  const slides = grupos.map((grupo, g) => {
     const li = document.createElement("li");
-    li.className = "car-slide" + (f.completa ? " completa" : "");
-    li.setAttribute("role", "group"); li.setAttribute("aria-roledescription", "foto");
-    li.setAttribute("aria-label", `${i + 1} de ${lista.length}`);
-    const img = Object.assign(document.createElement("img"), { alt: f.texto || "", decoding: "async", draggable: false });
-    if (f.posicion) img.style.objectPosition = f.posicion;
-    // Primera foto: carga inmediata. Las demás guardan su dirección y se cargan al acercarse.
-    if (i === 0) { img.src = ruta(f); img.fetchPriority = "high"; } else { img.loading = "lazy"; img.dataset.src = ruta(f); }
-    li.append(img);
+    // n-5, n-4...: la cuadrícula se adapta si el último cuadro tiene menos fotos; "espejo" alterna el lado
+    li.className = `car-slide n-${grupo.length}` + (g % 2 ? " espejo" : "");
+    li.setAttribute("role", "group"); li.setAttribute("aria-roledescription", "cuadro de fotos");
+    li.setAttribute("aria-label", `${g + 1} de ${grupos.length}`);
+    grupo.forEach(([f, idx]) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "car-foto" });
+      b.setAttribute("aria-label", `Ampliar foto: ${f.texto || idx + 1}`);
+      b.dataset.idx = idx;
+      const img = Object.assign(document.createElement("img"), { alt: f.texto || "", decoding: "async", draggable: false });
+      if (f.posicion) img.style.objectPosition = f.posicion;
+      if (g === 0) img.src = ruta(f); else { img.loading = "lazy"; img.dataset.src = ruta(f); }
+      b.append(img);
+      li.append(b);
+    });
     pista.append(li);
     return li;
   });
-  const cargar = (i) => {
-    const li = slides[(i + slides.length) % slides.length]; if (!li) return;
-    const img = $("img", li);
-    if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
-    if (li.classList.contains("completa")) li.style.setProperty("--fondo", `url("${img.src}")`);
+  const cargar = (g) => {
+    const li = slides[(g + slides.length) % slides.length]; if (!li) return;
+    $$("img[data-src]", li).forEach((img) => { img.src = img.dataset.src; delete img.dataset.src; });
   };
-  const puntos = lista.map((f, i) => {
+  const puntos = grupos.map((_, g) => {
     const b = Object.assign(document.createElement("button"), { type: "button", className: "car-punto" });
-    b.setAttribute("role", "tab"); b.setAttribute("aria-label", `Ver foto ${i + 1}: ${f.texto || ""}`);
-    b.addEventListener("click", () => { ir(i); interaccion(); });
+    b.setAttribute("role", "tab"); b.setAttribute("aria-label", `Ver cuadro ${g + 1} de ${grupos.length}`);
+    b.addEventListener("click", () => { ir(g); interaccion(); });
     puntosCaja.append(b);
     return b;
   });
+  // Con un solo cuadro no hacen falta flechas ni puntos
+  if (slides.length < 2) carrusel.classList.add("uno");
 
   let actualCar = 0;
-  let ir = function (i) {
-    actualCar = (i + slides.length) % slides.length;
+  let ir = function (g) {
+    actualCar = (g + slides.length) % slides.length;
     pista.style.transform = `translateX(${-100 * actualCar}%)`;
-    slides.forEach((s, k) => { s.classList.toggle("activa", k === actualCar); s.setAttribute("aria-hidden", k !== actualCar); });
+    slides.forEach((s, k) => { s.classList.toggle("activa", k === actualCar); s.inert = k !== actualCar; });
     puntos.forEach((p, k) => p.setAttribute("aria-selected", k === actualCar));
-    // Los puntos se desplazan para que el activo quede a la vista (hay más de 20)
-    const p = puntos[actualCar];
-    puntosCaja.scrollTo({ left: p.offsetLeft - puntosCaja.clientWidth / 2 + p.offsetWidth / 2, behavior: menosMovimiento ? "auto" : "smooth" });
-    textoCar.textContent = lista[actualCar].texto || "";
-    contador.textContent = `${actualCar + 1} / ${slides.length}`;
     cargar(actualCar); cargar(actualCar + 1); cargar(actualCar - 1);
     reiniciarBarra();
   };
@@ -303,13 +308,13 @@ const CONFIG = {
   let timer = null, pausas = new Set(), reanudar = null;
   function reiniciarBarra() {
     barra.style.transition = "none"; barra.style.transform = "scaleX(0)";
-    if (pausas.size || menosMovimiento) return;
+    if (pausas.size || menosMovimiento || slides.length < 2) return;
     void barra.offsetWidth;
     barra.style.transition = `transform ${ESPERA}ms linear`; barra.style.transform = "scaleX(1)";
   }
   function programar() {
     clearTimeout(timer);
-    if (pausas.size || menosMovimiento) { reiniciarBarra(); return; }
+    if (pausas.size || menosMovimiento || slides.length < 2) { reiniciarBarra(); return; }
     timer = setTimeout(() => ir(actualCar + 1), ESPERA);
     reiniciarBarra();
   }
@@ -320,18 +325,15 @@ const CONFIG = {
     pausar("toque"); clearTimeout(reanudar);
     reanudar = setTimeout(() => seguir("toque"), ESPERA);
   }
-  const irOriginal = ir;
-  ir = (i) => { irOriginal(i); if (!pausas.size) programar(); };
+  const irBase = ir;
+  ir = (g) => { irBase(g); if (!pausas.size) programar(); };
 
   carrusel.addEventListener("mouseenter", () => pausar("mouse"));
   carrusel.addEventListener("mouseleave", () => seguir("mouse"));
-  carrusel.addEventListener("focusin", () => pausar("foco"));
-  carrusel.addEventListener("focusout", (e) => { if (!carrusel.contains(e.relatedTarget)) seguir("foco"); });
   document.addEventListener("visibilitychange", () => (document.hidden ? pausar("oculta") : seguir("oculta")));
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([en]) => (en.isIntersecting ? seguir("fuera") : pausar("fuera")), { threshold: 0.25 }).observe(carrusel);
   }
-
   $("[data-car-prev]").addEventListener("click", () => { ir(actualCar - 1); interaccion(); });
   $("[data-car-next]").addEventListener("click", () => { ir(actualCar + 1); interaccion(); });
   carrusel.addEventListener("keydown", (e) => {
@@ -339,12 +341,13 @@ const CONFIG = {
     if (e.key === "ArrowRight") { ir(actualCar + 1); interaccion(); }
   });
 
-  /* --- Deslizar con el dedo (o arrastrar con el mouse) --- */
-  let x0 = null, y0 = 0, dx = 0, arrastrando = false;
+  /* --- Deslizar con el dedo (o arrastrar con el mouse); un toque simple amplía la foto --- */
+  let x0 = null, y0 = 0, dx = 0, arrastrando = false, fotoTocada = null;
   const marco = $(".car-marco", carrusel);
   marco.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
+    if (e.target.closest(".car-flecha")) return;
     x0 = e.clientX; y0 = e.clientY; dx = 0; arrastrando = false;
+    fotoTocada = e.target.closest(".car-foto");
     pausar("toque"); clearTimeout(reanudar);
   });
   marco.addEventListener("pointermove", (e) => {
@@ -356,17 +359,21 @@ const CONFIG = {
     }
     if (arrastrando) pista.style.transform = `translateX(calc(${-100 * actualCar}% + ${dx}px))`;
   });
-  const soltar = () => {
+  marco.addEventListener("pointerup", () => {
     if (x0 === null) return;
     pista.classList.remove("arrastre");
     const umbral = Math.min(80, marco.clientWidth * 0.18);
     if (arrastrando && Math.abs(dx) > umbral) ir(actualCar + (dx < 0 ? 1 : -1));
     else if (arrastrando) ir(actualCar);
-    else if (Math.abs(dx) < 6) abrir(actualCar); // toque simple: abre la foto en grande
+    else if (fotoTocada) abrir(Number(fotoTocada.dataset.idx));
     x0 = null; interaccion();
-  };
-  marco.addEventListener("pointerup", soltar);
+  });
   marco.addEventListener("pointercancel", () => { pista.classList.remove("arrastre"); ir(actualCar); x0 = null; interaccion(); });
+  // Con teclado: Enter sobre una foto la amplía
+  pista.addEventListener("keydown", (e) => {
+    const b = e.target.closest(".car-foto");
+    if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrir(Number(b.dataset.idx)); }
+  });
 
   /* --- Visor de foto ampliada --- */
   const lb = $(".lightbox"), lbImg = $(".lightbox img");
@@ -376,7 +383,7 @@ const CONFIG = {
     lbImg.src = ruta(lista[actual]); lbImg.alt = lista[actual].texto || "";
     if (lb.hidden) { ultimoFoco = document.activeElement; lb.hidden = false; pausar("visor"); $(".lb-close").focus(); }
   }
-  function cerrar() { lb.hidden = true; ir(actual); seguir("visor"); ultimoFoco?.focus(); }
+  function cerrar() { lb.hidden = true; ir(Math.floor(actual / POR_CUADRO)); seguir("visor"); ultimoFoco?.focus(); }
   $(".lb-close").addEventListener("click", cerrar);
   $(".lb-prev").addEventListener("click", () => abrir(actual - 1));
   $(".lb-next").addEventListener("click", () => abrir(actual + 1));
